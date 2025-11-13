@@ -1,0 +1,3250 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopPlus</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+        :root{
+            --primary:#FF6B35;--primary-dark:#E55A2B;--secondary:#2EC4B6;--dark:#2D3047;--light:#F8F9FA;--gray:#6C757D;--success:#28A745;--danger:#DC3545;
+            --bg-color:#F5F5F5;--text-color:#333;--card-bg:#fff;--header-bg:#fff;--border-color:#E9ECEF;
+        }
+        .dark-mode{
+            --bg-color:#1a1a1a;--text-color:#f0f0f0;--card-bg:#2d2d2d;--header-bg:#2d2d2d;--border-color:#444;
+        }
+        body{background:var(--bg-color);color:var(--text-color);min-height:100vh;transition:all 0.3s ease}
+        .container{max-width:1200px;margin:0 auto;padding:0 20px}
+        
+        .top-header{background:var(--dark);color:white;padding:8px 0}
+        .top-header .container{display:flex;justify-content:space-between;align-items:center}
+        .theme-toggle{background:none;border:none;color:white;cursor:pointer;font-size:16px}
+        .top-actions{display:flex;gap:15px;align-items:center}
+        .auth-buttons{display:flex;gap:8px}
+        .btn{padding:6px 12px;border:none;border-radius:4px;cursor:pointer;font-weight:600;transition:all 0.3s ease;font-size:12px}
+        .btn-login{background:transparent;color:white;border:1px solid white}
+        .btn-register{background:var(--primary);color:white}
+        .btn-admin{background:var(--secondary);color:white}
+        .btn-seller{background:#8e44ad;color:white}
+        .btn:hover{transform:translateY(-1px)}
+        .header-icon{background:none;border:none;font-size:16px;cursor:pointer;padding:4px;border-radius:4px;transition:all 0.3s ease;color:white;position:relative}
+        .header-icon:hover{background:rgba(255,255,255,0.2)}
+        .icon-badge{position:absolute;top:-3px;right:-3px;background:var(--danger);color:white;border-radius:50%;width:14px;height:14px;font-size:9px;display:flex;align-items:center;justify-content:center}
+        
+        .main-header{background:var(--header-bg);box-shadow:0 2px 10px rgba(0,0,0,0.1);padding:10px 0}
+        .nav-main{display:flex;align-items:center;justify-content:space-between}
+        .logo{font-size:24px;font-weight:bold;color:var(--primary);display:flex;align-items:center;gap:8px;text-decoration:none}
+        .logo-icon{background:var(--primary);color:white;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+        .search-bar{flex:1;max-width:500px;margin:0 20px;position:relative}
+        .search-bar input{width:100%;padding:8px 40px 8px 15px;border:1px solid var(--border-color);border-radius:20px;font-size:14px;background:var(--light);color:var(--text-color)}
+        .search-bar input:focus{border-color:var(--primary);outline:none;background:var(--card-bg)}
+        .search-btn{position:absolute;right:5px;top:50%;transform:translateY(-50%);background:var(--primary);border:none;color:white;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:12px}
+        
+        .categories{background:var(--header-bg);padding:10px 0;border-bottom:1px solid var(--border-color)}
+        .categories-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:0}
+        .category-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:all 0.2s ease;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--text-color);min-width:70px}
+        .category-item:hover{background:var(--light)}
+        .category-icon{width:35px;height:35px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:14px}
+        .category-item.active{color:var(--primary);font-weight:600}
+        .category-item.active .category-icon{background:var(--primary-dark)}
+        
+        .hero{background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;padding:40px 0;margin:20px 0;border-radius:15px;text-align:center;position:relative;overflow:hidden}
+        .hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="rgba(255,255,255,0.1)"><polygon points="1000,100 1000,0 0,100"/></svg>');background-size:cover}
+        .hero-content{position:relative;z-index:2}
+        .hero h1{font-size:2em;margin-bottom:15px}
+        .hero p{font-size:1em;margin-bottom:20px;opacity:0.9}
+        .btn-hero{background:white;color:var(--primary);padding:10px 20px;font-size:1em;border-radius:20px;border:none;cursor:pointer}
+        
+        .products-section{padding:30px 0}
+        .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+        .section-title{font-size:1.5em;color:var(--text-color);font-weight:700}
+        .view-all{color:var(--primary);text-decoration:none;font-weight:600;font-size:14px}
+        .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+        .product-card{background:var(--card-bg);border-radius:12px;padding:15px;box-shadow:0 3px 10px rgba(0,0,0,0.08);transition:all 0.3s ease;cursor:pointer;position:relative;overflow:hidden;border:1px solid var(--border-color)}
+        .product-card:hover{transform:translateY(-5px);box-shadow:0 8px 25px rgba(255,107,53,0.15)}
+        .product-badge{position:absolute;top:10px;left:10px;background:var(--secondary);color:white;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:600}
+        .product-badge.discount{background:var(--danger)}
+        .discount-percent{position:absolute;top:10px;right:10px;background:var(--danger);color:white;padding:3px 6px;border-radius:10px;font-size:10px;font-weight:600}
+        .favorite-btn{position:absolute;top:40px;right:10px;background:rgba(255,255,255,0.9);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all 0.3s ease}
+        .favorite-btn:hover{background:var(--primary);color:white}
+        .favorite-btn.active{background:var(--primary);color:white}
+        .product-image{width:100%;height:150px;object-fit:contain;margin-bottom:10px;transition:transform 0.3s ease}
+        .product-card:hover .product-image{transform:scale(1.05)}
+        .product-info{text-align:center}
+        .product-category{color:var(--gray);font-size:10px;text-transform:uppercase;margin-bottom:5px}
+        .product-name{font-weight:600;color:var(--text-color);margin-bottom:8px;font-size:14px;height:32px;overflow:hidden}
+        .price-container{display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:8px}
+        .product-price{font-size:1.1em;font-weight:bold;color:var(--primary)}
+        .original-price{font-size:0.9em;color:var(--gray);text-decoration:line-through}
+        .product-seller{color:var(--gray);font-size:10px;margin-bottom:10px;cursor:pointer;text-decoration:underline}
+        .btn-add-cart{background:var(--primary);color:white;width:100%;padding:8px;border-radius:6px;border:none;cursor:pointer;font-weight:600;transition:all 0.3s ease;font-size:12px}
+        .btn-add-cart:hover{background:var(--primary-dark)}
+        
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:2000}
+        .auth-content{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card-bg);padding:30px;border-radius:15px;width:90%;max-width:350px;animation:modalSlideIn 0.3s ease;color:var(--text-color)}
+        .product-modal-content{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card-bg);padding:20px;border-radius:15px;width:90%;max-width:800px;max-height:90vh;overflow-y:auto;animation:modalSlideIn 0.3s ease;color:var(--text-color)}
+        .admin-content{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card-bg);padding:30px;border-radius:15px;width:90%;max-width:900px;max-height:80vh;overflow-y:auto;animation:modalSlideIn 0.3s ease;color:var(--text-color)}
+        .seller-content{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card-bg);padding:30px;border-radius:15px;width:90%;max-width:900px;max-height:80vh;overflow-y:auto;animation:modalSlideIn 0.3s ease;color:var(--text-color)}
+        .seller-store-content{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card-bg);padding:30px;border-radius:15px;width:90%;max-width:1000px;max-height:90vh;overflow-y:auto;animation:modalSlideIn 0.3s ease;color:var(--text-color)}
+        .cart-content,.favorites-content{position:absolute;top:0;right:0;width:400px;height:100%;background:var(--card-bg);padding:20px;overflow-y:auto;animation:slideInRight 0.3s ease;color:var(--text-color)}
+        .close-modal{position:absolute;top:10px;right:10px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray)}
+        .close-modal:hover{color:var(--primary)}
+        .auth-tabs{display:flex;margin-bottom:20px;border-bottom:1px solid var(--border-color)}
+        .auth-tab{flex:1;padding:10px;text-align:center;cursor:pointer;font-weight:600;color:var(--gray);border-bottom:2px solid transparent}
+        .auth-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+        .auth-form{display:none}
+        .auth-form.active{display:block}
+        .form-group{margin-bottom:15px}
+        .form-group label{display:block;margin-bottom:5px;color:var(--text-color);font-weight:600;font-size:14px}
+        .form-control{width:100%;padding:10px;border:1px solid var(--border-color);border-radius:6px;font-size:14px;background:var(--card-bg);color:var(--text-color)}
+        .form-control:focus{border-color:var(--primary);outline:none}
+        
+        .product-detail{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+        .product-gallery img{width:100%;border-radius:10px}
+        .product-info-detail h1{font-size:1.5em;margin-bottom:10px;color:var(--text-color)}
+        .product-rating{display:flex;align-items:center;gap:10px;margin-bottom:15px;font-size:14px}
+        .rating-stars{color:#FFC107}
+        .product-prices{margin-bottom:15px}
+        .current-price{font-size:1.8em;font-weight:bold;color:var(--primary)}
+        .old-price{font-size:1.1em;color:var(--gray);text-decoration:line-through;margin-left:8px}
+        .discount-percent-large{background:var(--danger);color:white;padding:4px 8px;border-radius:8px;font-size:12px;margin-left:8px}
+        .shipping-info{background:#E8F5E8;padding:12px;border-radius:8px;margin-bottom:15px;font-size:14px}
+        .shipping-free{color:var(--success);font-weight:600}
+        .product-actions{display:flex;gap:10px;margin-bottom:20px}
+        .btn-buy{background:var(--primary);color:white;padding:12px 24px;font-size:1em;flex:2;border:none;border-radius:6px;cursor:pointer}
+        .btn-favorite{background:var(--light);color:var(--text-color);padding:12px;flex:1;border:none;border-radius:6px;cursor:pointer}
+        .product-description{margin-bottom:20px;font-size:14px;line-height:1.5}
+        
+        /* Yeni Eklenen Stiller */
+        .siparis-bilgileri {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid var(--border-color);
+        }
+        
+        .siparis-bilgileri h3 {
+            margin-bottom: 15px;
+            color: var(--text-color);
+            font-size: 1.2em;
+        }
+        
+        .adres-secimi, .siparis-notu {
+            margin-bottom: 15px;
+        }
+        
+        .adres-secimi label, .siparis-notu label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .adres-secimi select, .siparis-notu textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 14px;
+        }
+        
+        .siparis-notu textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .adres-yonetimi {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .adres-ekle-form {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .adres-listesi {
+            margin-top: 15px;
+        }
+        
+        .adres-item {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .adres-bilgisi h4 {
+            margin: 0 0 5px 0;
+            color: var(--text-color);
+        }
+        
+        .adres-bilgisi p {
+            margin: 0;
+            color: var(--gray);
+            font-size: 12px;
+        }
+        
+        .adres-sil {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .resim-yukle {
+            margin: 15px 0;
+        }
+        
+        .resim-yukle-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .resim-yukle-btn:hover {
+            background: #25a99a;
+            transform: translateY(-2px);
+        }
+        
+        .resim-link-container {
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 6px;
+            border: 1px dashed var(--border-color);
+        }
+        
+        .resim-link {
+            word-break: break-all;
+            font-size: 12px;
+            color: var(--primary);
+        }
+        
+        .seller-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 1px solid var(--border-color);
+        }
+        
+        .seller-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+        
+        .seller-info {
+            flex: 1;
+        }
+        
+        .seller-name {
+            font-weight: 600;
+            font-size: 1.1em;
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+        
+        .seller-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .seller-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .seller-stat {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        
+        .follow-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .follow-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        .follow-btn.following {
+            background: var(--success);
+        }
+
+        /* Mağaza Önizleme */
+        .magaza-onizleme {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .onizleme-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .onizleme-magaza {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Kullanıcı Profil */
+        .user-profile-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+            color: var(--text-color);
+        }
+        
+        .profile-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .profile-section h3 {
+            margin-bottom: 15px;
+            color: var(--text-color);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+        }
+        
+        .followed-sellers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .followed-seller-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .followed-seller-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .followed-seller-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 10px;
+            border: 2px solid var(--primary);
+        }
+        
+        /* İndirim Kodu */
+        .discount-section {
+            margin: 15px 0;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .discount-code-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .discount-code-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+        
+        .discount-codes-list {
+            margin-top: 15px;
+        }
+        
+        .discount-code-item {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .discount-code-info h4 {
+            margin: 0 0 3px 0;
+            color: var(--text-color);
+        }
+        
+        .discount-code-info p {
+            margin: 0;
+            color: var(--gray);
+            font-size: 11px;
+        }
+        
+        .discount-status {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        
+        .discount-active {
+            background: var(--success);
+            color: white;
+        }
+        
+        .discount-expired {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Yeni Stiller */
+        .review-with-image {
+            margin-top: 10px;
+        }
+        
+        .review-image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .image-upload-container {
+            margin: 10px 0;
+        }
+        
+        .store-customization {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .store-preview {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .preview-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .preview-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 15px;
+            border: 3px solid var(--primary);
+        }
+        
+        .preview-banner {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* Karanlık mod düzeltmeleri */
+        .dark-mode .shipping-info {
+            background: #1e3a1e;
+            color: var(--text-color);
+        }
+        
+        .dark-mode .seller-profile,
+        .dark-mode .adres-yonetimi,
+        .dark-mode .adres-ekle-form,
+        .dark-mode .adres-item,
+        .dark-mode .magaza-onizleme,
+        .dark-mode .onizleme-magaza,
+        .dark-mode .profile-section,
+        .dark-mode .followed-seller-card,
+        .dark-mode .discount-section,
+        .dark-mode .discount-code-item,
+        .dark-mode .store-preview {
+            background: var(--card-bg);
+            border-color: var(--border-color);
+        }
+        
+        .dark-mode .adres-bilgisi h4,
+        .dark-mode .adres-bilgisi p,
+        .dark-mode .discount-code-info h4,
+        .dark-mode .discount-code-info p {
+            color: var(--text-color);
+        }
+        
+        .dark-mode .review-item {
+            background: var(--card-bg);
+            border-color: var(--border-color);
+        }
+        
+        .dark-mode .add-review-form {
+            background: var(--card-bg);
+        }
+        
+        .dark-mode .review-user {
+            color: var(--text-color);
+        }
+
+        /* Yorumlar Bölümü */
+        .reviews-section{margin-top:30px;border-top:1px solid var(--border-color);padding-top:20px}
+        .review-item{padding:15px;border:1px solid var(--border-color);border-radius:8px;margin-bottom:15px;background:var(--light)}
+        .review-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+        .review-user{font-weight:600;color:var(--text-color)}
+        .review-date{font-size:12px;color:var(--gray)}
+        .review-rating{margin-bottom:8px}
+        .review-text{line-height:1.5;margin-bottom:10px;color:var(--text-color)}
+        .review-reply{padding:10px;background:var(--card-bg);border-radius:6px;margin-top:10px;border-left:3px solid var(--primary)}
+        .add-review-form{background:var(--light);padding:20px;border-radius:8px;margin-top:20px}
+        .rating-input{display:flex;gap:5px;margin-bottom:15px}
+        .star-rating{cursor:pointer;font-size:20px;color:#ddd;transition:color 0.2s}
+        .star-rating.active{color:#FFC107}
+        
+        .admin-section{margin-bottom:20px;padding:20px;background:var(--light);border-radius:8px}
+        .seller-section{margin-bottom:20px;padding:20px;background:var(--light);border-radius:8px}
+        .admin-section h3,.seller-section h3{margin-bottom:15px;color:var(--text-color);border-bottom:2px solid var(--primary);padding-bottom:8px}
+        .admin-actions,.seller-actions{display:flex;gap:10px;flex-wrap:wrap}
+        .admin-product-list,.seller-product-list{max-height:300px;overflow-y:auto;border:1px solid var(--border-color);border-radius:8px;padding:10px;background:var(--card-bg)}
+        .admin-product-item,.seller-product-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--border-color)}
+        .admin-product-item:last-child,.seller-product-item:last-child{border-bottom:none}
+        
+        .user-management{margin-top:20px}
+        .user-list{max-height:300px;overflow-y:auto;border:1px solid var(--border-color);border-radius:8px;padding:10px;background:var(--card-bg)}
+        .user-item{padding:10px;border-bottom:1px solid var(--border-color);cursor:pointer}
+        .user-item:last-child{border-bottom:none}
+        .user-details{margin-top:15px;padding:15px;background:var(--card-bg);border-radius:8px;border:1px solid var(--border-color)}
+        .order-history{margin-top:15px}
+        .order-item{padding:10px;border:1px solid var(--border-color);border-radius:6px;margin-bottom:10px;background:var(--light)}
+        
+        .price-history{font-size:11px;color:var(--gray);margin-top:2px}
+        .current-favorite-price{color:var(--primary);font-weight:600}
+        
+        /* Satıcı Mağaza Stilleri */
+        .seller-store-header{display:flex;align-items:center;gap:20px;margin-bottom:30px;padding-bottom:20px;border-bottom:1px solid var(--border-color)}
+        .seller-store-logo{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid var(--primary)}
+        .seller-store-info h2{font-size:1.8em;margin-bottom:10px;color:var(--text-color)}
+        .seller-store-stats{display:flex;gap:20px;margin-bottom:15px}
+        .seller-stat{text-align:center}
+        .seller-stat-value{font-size:1.5em;font-weight:bold;color:var(--primary)}
+        .seller-stat-label{font-size:0.9em;color:var(--gray)}
+        .seller-store-description{margin-bottom:20px;line-height:1.6}
+        
+        /* FormSpree Formu Gizleme */
+        .formspree-form{display:none}
+        
+        @keyframes modalSlideIn{from{opacity:0;transform:translate(-50%,-60%)}to{opacity:1;transform:translate(-50%,-50%)}}
+        @keyframes slideInRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+        
+        @media (max-width:768px){
+            .categories-nav{gap:5px}
+            .category-item{min-width:60px;padding:4px 6px}
+            .category-icon{width:30px;height:30px;font-size:12px}
+            .nav-main{flex-direction:column;gap:10px}
+            .search-bar{margin:10px 0;max-width:100%}
+            .cart-content,.favorites-content{width:100%}
+            .hero h1{font-size:1.5em}
+            .products-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:15px}
+            .product-detail{grid-template-columns:1fr}
+            .admin-actions,.seller-actions{flex-direction:column}
+            .seller-store-header{flex-direction:column;text-align:center}
+            .seller-store-stats{justify-content:center}
+            .seller-profile{flex-direction:column;text-align:center}
+            .followed-sellers-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+            .store-customization{grid-template-columns:1fr}
+        }
+    </style>
+</head>
+<body>
+    <!-- HTML yapısı aynı kalacak -->
+    <div class="top-header">
+        <div class="container">
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+            <div class="top-actions">
+                <button class="header-icon" onclick="openFavorites()">❤️<span class="icon-badge" id="favoriteCount">0</span></button>
+                <button class="header-icon" onclick="openCart()">🛒<span class="icon-badge" id="cartCount">0</span></button>
+                <div class="auth-buttons" id="authButtons">
+                    <button class="btn btn-login" onclick="openAuthModal('login')">Giriş</button>
+                    <button class="btn btn-register" onclick="openAuthModal('register')">Kayıt</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-header">
+        <div class="container">
+            <nav class="nav-main">
+                <a href="#" class="logo"><div class="logo-icon">S+</div>ShopPlus</a>
+                <div class="search-bar">
+                    <input type="text" placeholder="Ürün, kategori veya marka ara..." id="searchInput">
+                    <button class="search-btn" onclick="searchProducts()">🔍</button>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <div class="categories">
+        <div class="container">
+            <nav class="categories-nav">
+                <a href="#" class="category-item active" data-category="all"><div class="category-icon">🏠</div><span>Tümü</span></a>
+                <a href="#" class="category-item" data-category="electronics"><div class="category-icon">📱</div><span>Elektronik</span></a>
+                <a href="#" class="category-item" data-category="fashion"><div class="category-icon">👕</div><span>Giyim</span></a>
+                <a href="#" class="category-item" data-category="home"><div class="category-icon">🛋️</div><span>Ev & Yaşam</span></a>
+                <a href="#" class="category-item" data-category="jewelry"><div class="category-icon">💎</div><span>Takı</span></a>
+                <a href="#" class="category-item" data-category="food"><div class="category-icon">🍕</div><span>Restoran</span></a>
+                <a href="#" class="category-item" data-category="sports"><div class="category-icon">⚽</div><span>Spor</span></a>
+                <a href="#" class="category-item" data-category="books"><div class="category-icon">📚</div><span>Kitap</span></a>
+                <a href="#" class="category-item" data-category="beauty"><div class="category-icon">💄</div><span>Kozmetik</span></a>
+            </nav>
+        </div>
+    </div>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Alışverişin Yeni ve Hızlı Adresi</h1>
+                <p>Binlerce ürün, yüzlerce marka, en uygun fiyatlarla ShopPlus'ta!</p>
+                <button class="btn-hero" onclick="scrollToProducts()">Hemen Keşfet →</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="products-section" id="productsSection">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Popüler Ürünler</h2>
+                <a href="#" class="view-all" onclick="showAllProducts()">Tümünü Gör →</a>
+            </div>
+            <div class="products-grid" id="productsGrid">
+                <!-- Ürünler buraya yüklenecek -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal yapıları aynı kalacak -->
+    <!-- Auth Modal -->
+    <div class="modal" id="authModal">
+        <div class="auth-content">
+            <button class="close-modal" onclick="closeAuthModal()">×</button>
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="showAuthTab('login')">Giriş Yap</div>
+                <div class="auth-tab" onclick="showAuthTab('register')">Kayıt Ol</div>
+            </div>
+            <div class="auth-form active" id="loginForm">
+                <div class="form-group">
+                    <label>E-posta</label>
+                    <input type="email" class="form-control" placeholder="ornek@email.com" id="loginEmail">
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" class="form-control" placeholder="Şifreniz" id="loginPassword">
+                </div>
+                <button class="btn-register" style="width:100%;padding:10px;margin-top:10px" onclick="login()">Giriş Yap</button>
+            </div>
+            <div class="auth-form" id="registerForm">
+                <div class="form-group">
+                    <label>Ad Soyad</label>
+                    <input type="text" class="form-control" placeholder="Adınız Soyadınız" id="registerName">
+                </div>
+                <div class="form-group">
+                    <label>E-posta</label>
+                    <input type="email" class="form-control" placeholder="ornek@email.com" id="registerEmail">
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" class="form-control" placeholder="Şifreniz" id="registerPassword">
+                </div>
+                <button class="btn-register" style="width:100%;padding:10px;margin-top:10px" onclick="register()">Hesap Oluştur</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diğer modal yapıları aynı şekilde devam edecek -->
+    <!-- Product Detail Modal -->
+    <div class="modal" id="productModal">
+        <div class="product-modal-content">
+            <button class="close-modal" onclick="closeProductModal()">×</button>
+            <div class="product-detail" id="productDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div class="modal" id="adminModal">
+        <div class="admin-content">
+            <button class="close-modal" onclick="closeAdminModal()">×</button>
+            <h2>Admin Paneli</h2>
+            
+            <div class="admin-section">
+                <h3>Ürün Yönetimi</h3>
+                <div class="admin-actions">
+                    <button class="btn-register" onclick="showProductManagement()">Ürünleri Yönet</button>
+                    <button class="btn-register" onclick="showAddProductForm()">Yeni Ürün Ekle</button>
+                    <button class="btn-register" onclick="showPendingProducts()">Onay Bekleyenler</button>
+                </div>
+                <div id="adminProductContent"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Satıcı Yönetimi</h3>
+                <div class="admin-actions">
+                    <button class="btn-register" onclick="showSellerManagement()">Satıcıları Yönet</button>
+                    <button class="btn-register" onclick="showAddSellerForm()">Yeni Satıcı Ekle</button>
+                    <button class="btn-register" onclick="showBannedSellers()">Yasaklı Satıcılar</button>
+                </div>
+                <div id="adminSellerContent"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Kullanıcı Yönetimi</h3>
+                <div class="admin-actions">
+                    <button class="btn-register" onclick="showUserManagement()">Tüm Kullanıcılar</button>
+                    <button class="btn-register" onclick="showRecentUsers()">Son Kayıtlar</button>
+                </div>
+                <div id="adminUserContent"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Sipariş Yönetimi</h3>
+                <div class="admin-actions">
+                    <button class="btn-register" onclick="showOrderManagement()">Tüm Siparişler</button>
+                    <button class="btn-register" onclick="showPendingOrders()">Bekleyen Siparişler</button>
+                </div>
+                <div id="adminOrderContent"></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>İndirim Kodu Yönetimi</h3>
+                <div class="admin-actions">
+                    <button class="btn-register" onclick="showDiscountManagement()">İndirim Kodları</button>
+                    <button class="btn-register" onclick="showAddDiscountForm()">Yeni İndirim Kodu</button>
+                </div>
+                <div id="adminDiscountContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seller Modal -->
+    <div class="modal" id="sellerModal">
+        <div class="seller-content">
+            <button class="close-modal" onclick="closeSellerModal()">×</button>
+            <h2>Satıcı Paneli</h2>
+            
+            <div class="seller-section">
+                <h3>Ürün Yönetimi</h3>
+                <div class="seller-actions">
+                    <button class="btn-register" onclick="showSellerProducts()">Ürünlerim</button>
+                    <button class="btn-register" onclick="showAddSellerProductForm()">Yeni Ürün Ekle</button>
+                </div>
+                <div id="sellerProductContent"></div>
+            </div>
+
+            <div class="seller-section">
+                <h3>Mağaza Ayarları</h3>
+                <div class="seller-actions">
+                    <button class="btn-register" onclick="showStoreSettings()">Mağaza Bilgileri</button>
+                    <button class="btn-register" onclick="showStoreCustomization()">Mağaza Özelleştirme</button>
+                </div>
+                <div id="sellerStoreContent"></div>
+            </div>
+
+            <div class="seller-section">
+                <h3>Siparişlerim</h3>
+                <div class="seller-actions">
+                    <button class="btn-register" onclick="showSellerOrders()">Tüm Siparişler</button>
+                    <button class="btn-register" onclick="showSellerPendingOrders()">Bekleyen Siparişler</button>
+                </div>
+                <div id="sellerOrderContent"></div>
+            </div>
+
+            <div class="seller-section">
+                <h3>İndirim Kodları</h3>
+                <div class="seller-actions">
+                    <button class="btn-register" onclick="showSellerDiscounts()">İndirim Kodlarım</button>
+                    <button class="btn-register" onclick="showAddSellerDiscountForm()">Yeni İndirim Kodu</button>
+                </div>
+                <div id="sellerDiscountContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div class="modal" id="userProfileModal">
+        <div class="user-profile-modal">
+            <button class="close-modal" onclick="closeUserProfile()">×</button>
+            <h2>Profilim</h2>
+            <div id="userProfileContent"></div>
+        </div>
+    </div>
+
+    <!-- Seller Store Modal -->
+    <div class="modal" id="sellerStoreModal">
+        <div class="seller-store-content">
+            <button class="close-modal" onclick="closeSellerStoreModal()">×</button>
+            <div id="sellerStoreContent"></div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h3>Sepetim</h3>
+                <button class="close-modal" onclick="closeCart()">×</button>
+            </div>
+            
+            <!-- İndirim Kodu Bölümü -->
+            <div class="discount-section">
+                <h4>İndirim Kodu</h4>
+                <div class="discount-code-input">
+                    <input type="text" id="discountCodeInput" placeholder="İndirim kodunuzu girin">
+                    <button class="btn-register" onclick="applyDiscountCode()">Uygula</button>
+                </div>
+                <div id="discountMessage"></div>
+            </div>
+            
+            <!-- Sipariş Bilgileri Bölümü -->
+            <div class="siparis-bilgileri">
+                <h3>Sipariş Bilgileri</h3>
+                
+                <!-- Adres Yönetimi -->
+                <div class="adres-yonetimi">
+                    <h4>Adres Yönetimi</h4>
+                    <button class="btn-register" onclick="toggleAdresEkle()" style="margin-bottom: 10px;">Yeni Adres Ekle</button>
+                    
+                    <div class="adres-ekle-form" id="adresEkleForm">
+                        <div class="form-group">
+                            <label>Adres Adı</label>
+                            <input type="text" class="form-control" id="yeniAdresAdi" placeholder="Ev, İş, Anne Evi...">
+                        </div>
+                        <div class="form-group">
+                            <label>Adres</label>
+                            <textarea class="form-control" id="yeniAdres" placeholder="Tam adresinizi yazın..." rows="3"></textarea>
+                        </div>
+                        <button class="btn-register" onclick="adresEkle()">Adresi Kaydet</button>
+                    </div>
+                    
+                    <div class="adres-listesi" id="adresListesi">
+                        <!-- Adresler buraya yüklenecek -->
+                    </div>
+                </div>
+                
+                <div class="adres-secimi">
+                    <label>Teslimat Adresi:</label>
+                    <select id="adresSecimi">
+                        <option value="">Lütfen adres seçin</option>
+                    </select>
+                </div>
+                <div class="siparis-notu">
+                    <label>Sipariş Notu:</label>
+                    <textarea id="siparisNotu" placeholder="Siparişinizle ilgili notunuz..."></textarea>
+                </div>
+            </div>
+            
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-summary" id="cartSummary"></div>
+            <button class="btn-register" style="width:100%;padding:12px;margin-top:10px" onclick="checkout()">Siparişi Tamamla</button>
+        </div>
+    </div>
+
+    <!-- Favorites Modal -->
+    <div class="modal" id="favoritesModal">
+        <div class="favorites-content">
+            <div class="cart-header">
+                <h3>Favorilerim</h3>
+                <button class="close-modal" onclick="closeFavorites()">×</button>
+            </div>
+            <div id="favoritesItems"></div>
+        </div>
+    </div>
+
+    <!-- FormSpree Form (Gizli) -->
+    <form id="formspreeForm" class="formspree-form" action="https://formspree.io/f/your-form-id" method="POST">
+        <input type="hidden" name="order_id" id="formOrderId">
+        <input type="hidden" name="customer_name" id="formCustomerName">
+        <input type="hidden" name="customer_email" id="formCustomerEmail">
+        <input type="hidden" name="order_total" id="formOrderTotal">
+        <input type="hidden" name="order_details" id="formOrderDetails">
+        <input type="hidden" name="seller_email" id="formSellerEmail">
+        <input type="hidden" name="shipping_address" id="formShippingAddress">
+        <input type="hidden" name="order_note" id="formOrderNote">
+    </form>
+
+    <script>
+        // Tema değiştirme
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        });
+
+        // Sayfa yüklendiğinde tema kontrolü
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            themeToggle.textContent = '☀️';
+        }
+
+        const ADMIN_EMAIL = "admin@shopplus.com", ADMIN_PASSWORD = "admin123";
+        
+        // Veri yapıları
+        let products = JSON.parse(localStorage.getItem('products')) || [
+            {
+                id: 1, name: "Akıllı Saat Pro", price: 1299, originalPrice: 1599, category: "electronics", 
+                seller: "TechStore", sellerId: 1, image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=300", 
+                badge: "İNDİRİM", discount: true, approved: true, 
+                description: "Son teknoloji akıllı saat, suya dayanıklı, 7 gün pil ömrü", 
+                rating: 4.5, reviews: 124, features: ["Suya Dayanıklı", "Kalp Atışı Ölçer", "GPS", "7 Gün Pil"]
+            },
+            {
+                id: 2, name: "Spor Ayakkabı", price: 599, originalPrice: 799, category: "fashion", 
+                seller: "SporMarket", sellerId: 2, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300", 
+                badge: "İNDİRİM", discount: true, approved: true, 
+                description: "Rahat ve şık spor ayakkabı, günlük kullanım için ideal", 
+                rating: 4.2, reviews: 89, features: ["Hafif", "Nefes Alabilir", "Esnek Taban"]
+            },
+            {
+                id: 3, name: "Kahve Makinesi", price: 1799, category: "home", 
+                seller: "EvYaşam", sellerId: 3, image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300", 
+                badge: "POPÜLER", discount: false, approved: true, 
+                description: "Profesyonel kahve makinesi, otomatik temizleme", 
+                rating: 4.7, reviews: 203, features: ["Otomatik Temizleme", "Timer", "Su Filtresi"]
+            },
+            {
+                id: 4, name: "Gümüş Kolye", price: 299, category: "jewelry", 
+                seller: "TakıDünyası", sellerId: 4, image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=300", 
+                badge: "YENİ", discount: false, approved: true, 
+                description: "El işçiliği gümüş kolye, özel kutulu", 
+                rating: 4.3, reviews: 67, features: ["925 Ayar Gümüş", "El İşçiliği", "Hediyelik Kutu"]
+            }
+        ];
+        
+        let users = JSON.parse(localStorage.getItem('users')) || [
+            {id: 1, name: "Admin User", email: "admin@shopplus.com", password: "admin123", isAdmin: true, registrationDate: new Date().toISOString()},
+            {id: 2, name: "Ahmet Yılmaz", email: "ahmet@example.com", password: "123456", isAdmin: false, registrationDate: new Date(Date.now() - 7*24*60*60*1000).toISOString()},
+            {id: 3, name: "Ayşe Demir", email: "ayse@example.com", password: "123456", isAdmin: false, registrationDate: new Date(Date.now() - 3*24*60*60*1000).toISOString()}
+        ];
+        
+        let sellers = JSON.parse(localStorage.getItem('sellers')) || [
+            {
+                id: 1, name: "TechStore", email: "tech@example.com", password: "123456", phone: "0555 123 4567", address: "İstanbul", status: "active", 
+                description: "Teknoloji dünyasının en yeni ürünleri burada!", logo: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=300", 
+                banner: "https://images.unsplash.com/photo-1496171367470-9ed9a91ea931?w=800", rating: 4.7, joinDate: new Date(Date.now() - 365*24*60*60*1000).toISOString(),
+                formspreeEmail: "xeqpvdnz", followers: 2150, productsCount: 45
+            },
+            {
+                id: 2, name: "SporMarket", email: "spor@example.com", password: "123456", phone: "0555 234 5678", address: "Ankara", status: "active",
+                description: "Spor tutkunları için en kaliteli ürünler!", logo: "https://images.unsplash.com/photo-1536922246289-88c42f957773?w=300",
+                banner: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800", rating: 4.5, joinDate: new Date(Date.now() - 200*24*60*60*1000).toISOString(),
+                formspreeEmail: "xeqpvdnz", followers: 1870, productsCount: 32
+            },
+            {
+                id: 3, name: "EvYaşam", email: "ev@example.com", password: "123456", phone: "0555 345 6789", address: "İzmir", status: "active",
+                description: "Eviniz için en şık ve kullanışlı ürünler!", logo: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300",
+                banner: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800", rating: 4.8, joinDate: new Date(Date.now() - 150*24*60*60*1000).toISOString(),
+                formspreeEmail: "xeqpvdnz", followers: 3250, productsCount: 67
+            },
+            {
+                id: 4, name: "TakıDünyası", email: "taki@example.com", password: "123456", phone: "0555 456 7890", address: "Bursa", status: "active",
+                description: "Özel tasarım takılar ve aksesuarlar!", logo: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=300",
+                banner: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800", rating: 4.6, joinDate: new Date(Date.now() - 100*24*60*60*1000).toISOString(),
+                formspreeEmail: "xeqpvdnz", followers: 1420, productsCount: 28
+            }
+        ];
+        
+        let orders = JSON.parse(localStorage.getItem('orders')) || [
+            {id: 1, userId: 2, products: [{productId: 1, quantity: 1}, {productId: 2, quantity: 2}], total: 2497, status: "completed", date: new Date(Date.now() - 5*24*60*60*1000).toISOString()},
+            {id: 2, userId: 3, products: [{productId: 3, quantity: 1}], total: 1799, status: "pending", date: new Date(Date.now() - 1*24*60*60*1000).toISOString()}
+        ];
+        
+        let reviews = JSON.parse(localStorage.getItem('reviews')) || [
+            {id: 1, productId: 1, userId: 2, rating: 5, comment: "Harika bir ürün, kesinlikle tavsiye ederim!", date: new Date(Date.now() - 3*24*60*60*1000).toISOString(), approved: true},
+            {id: 2, productId: 1, userId: 3, rating: 4, comment: "Gayet iyi, pil ömrü beklediğim kadar uzun.", date: new Date(Date.now() - 1*24*60*60*1000).toISOString(), approved: true},
+            {id: 3, productId: 2, userId: 2, rating: 5, comment: "Çok rahat, her gün giyiyorum!", date: new Date(Date.now() - 2*24*60*60*1000).toISOString(), approved: true}
+        ];
+        
+        let currentUser = null;
+        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let favoritePrices = JSON.parse(localStorage.getItem('favoritePrices')) || {};
+        let followedSellers = JSON.parse(localStorage.getItem('followedSellers')) || {};
+        let userAddresses = JSON.parse(localStorage.getItem('userAddresses')) || {};
+        let discountCodes = JSON.parse(localStorage.getItem('discountCodes')) || [];
+        let appliedDiscount = null;
+
+        // Sayfa yüklendiğinde ürünleri göster
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProducts();
+            updateCartCount();
+            updateFavoriteCount();
+            
+            document.getElementById('searchInput').addEventListener('keypress', function(e){
+                if(e.key === 'Enter') searchProducts();
+            });
+        });
+
+        // Takip et butonu fonksiyonu - ÇALIŞIR HALDE
+        function toggleFollowSeller(sellerId) {
+            if (!currentUser) {
+                alert('Satıcıyı takip etmek için giriş yapmalısınız!');
+                openAuthModal('login');
+                return;
+            }
+            
+            const seller = sellers.find(s => s.id === sellerId);
+            if (!seller) return;
+            
+            // Kullanıcıya özel takip listesi oluştur
+            if (!followedSellers[currentUser.id]) {
+                followedSellers[currentUser.id] = [];
+            }
+            
+            const userFollowedSellers = followedSellers[currentUser.id];
+            const index = userFollowedSellers.indexOf(sellerId);
+            
+            if (index > -1) {
+                // Takibi bırak
+                userFollowedSellers.splice(index, 1);
+                seller.followers = Math.max(0, seller.followers - 1);
+                alert(`${seller.name} satıcısını takipten çıktınız.`);
+            } else {
+                // Takip et
+                userFollowedSellers.push(sellerId);
+                seller.followers = (seller.followers || 0) + 1;
+                alert(`${seller.name} satıcısını takip etmeye başladınız!`);
+            }
+            
+            localStorage.setItem('followedSellers', JSON.stringify(followedSellers));
+            localStorage.setItem('sellers', JSON.stringify(sellers));
+            
+            // UI'ı güncelle
+            if (document.getElementById('sellerStoreModal').style.display === 'block') {
+                openSellerStore(sellerId);
+            }
+            
+            // Profil modalı açıksa güncelle
+            if (document.getElementById('userProfileModal').style.display === 'block') {
+                showUserProfile();
+            }
+        }
+
+        // Kullanıcı profili açma
+        function openUserProfile() {
+            if (!currentUser) {
+                alert('Profilinizi görüntülemek için giriş yapmalısınız!');
+                openAuthModal('login');
+                return;
+            }
+            showUserProfile();
+            document.getElementById('userProfileModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeUserProfile() {
+            document.getElementById('userProfileModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function showUserProfile() {
+            const userFollowedSellers = followedSellers[currentUser.id] || [];
+            const followedSellersList = sellers.filter(s => userFollowedSellers.includes(s.id));
+            const userOrders = orders.filter(order => order.userId === currentUser.id);
+            const reviewedProducts = reviews.filter(review => review.userId === currentUser.id).map(r => r.productId);
+            
+            document.getElementById('userProfileContent').innerHTML = `
+                <div class="profile-section">
+                    <h3>Kişisel Bilgilerim</h3>
+                    <div class="form-group">
+                        <label>Ad Soyad</label>
+                        <input type="text" class="form-control" id="profileName" value="${currentUser.name}">
+                    </div>
+                    <div class="form-group">
+                        <label>E-posta</label>
+                        <input type="email" class="form-control" id="profileEmail" value="${currentUser.email}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Yeni Şifre (Değiştirmek istemiyorsanız boş bırakın)</label>
+                        <input type="password" class="form-control" id="profilePassword" placeholder="Yeni şifre">
+                    </div>
+                    <button class="btn-register" onclick="updateProfile()">Bilgilerimi Güncelle</button>
+                </div>
+                
+                <div class="profile-section">
+                    <h3>Takip Ettiğim Satıcılar (${followedSellersList.length})</h3>
+                    ${followedSellersList.length > 0 ? `
+                        <div class="followed-sellers-grid">
+                            ${followedSellersList.map(seller => `
+                                <div class="followed-seller-card" onclick="openSellerStore(${seller.id})">
+                                    <img src="${seller.logo}" alt="${seller.name}" class="followed-seller-logo">
+                                    <div class="seller-name">${seller.name}</div>
+                                    <div class="seller-stats">
+                                        <div class="seller-stat">${seller.followers || 0} takipçi</div>
+                                    </div>
+                                    <button class="follow-btn following" onclick="event.stopPropagation();toggleFollowSeller(${seller.id})">
+                                        ✔ Takip Ediliyor
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : '<p>Henüz hiç satıcı takip etmiyorsunuz.</p>'}
+                </div>
+                
+                <div class="profile-section">
+                    <h3>Sipariş Geçmişim (${userOrders.length})</h3>
+                    ${userOrders.length > 0 ? `
+                        <div class="order-history">
+                            ${userOrders.map(order => {
+                                const orderProducts = order.products.map(op => {
+                                    const product = products.find(p => p.id === op.productId);
+                                    return product ? {
+                                        name: product.name,
+                                        id: product.id,
+                                        quantity: op.quantity,
+                                        reviewed: reviewedProducts.includes(product.id)
+                                    } : null;
+                                }).filter(Boolean);
+                                
+                                return `
+                                    <div class="order-item">
+                                        <div><strong>Sipariş #${order.id}</strong> - ${new Date(order.date).toLocaleDateString('tr-TR')}</div>
+                                        <div style="margin: 8px 0;">
+                                            ${orderProducts.map(op => `
+                                                <div style="display: flex; justify-content: space-between; align-items: center; margin: 5px 0; padding: 8px; background: var(--card-bg); border-radius: 6px;">
+                                                    <div>
+                                                        <div style="font-weight: 600;">${op.name}</div>
+                                                        <div style="font-size: 12px; color: var(--gray);">${op.quantity} adet</div>
+                                                    </div>
+                                                    ${!op.reviewed ? `
+                                                        <button class="btn-register" onclick="openReviewModal(${op.id}, ${order.id})" style="padding: 6px 12px; font-size: 12px;">
+                                                            ⭐ Yorum Yap
+                                                        </button>
+                                                    ` : `
+                                                        <span style="color: var(--success); font-size: 12px;">✅ Yorum Yapıldı</span>
+                                                    `}
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; font-size: 14px;">
+                                            <span style="color: var(--primary); font-weight: 600;">Toplam: ${order.total} TL</span>
+                                            <span style="color: ${order.status === 'completed' ? 'var(--success)' : 'var(--warning)'};">
+                                                ${order.status === 'completed' ? 'Tamamlandı' : 'Beklemede'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : '<p>Henüz siparişiniz bulunmamaktadır.</p>'}
+                </div>
+            `;
+        }
+
+        function updateProfile() {
+            const newName = document.getElementById('profileName').value;
+            const newPassword = document.getElementById('profilePassword').value;
+            
+            if (!newName) {
+                alert('Ad soyad alanı boş bırakılamaz!');
+                return;
+            }
+            
+            // Kullanıcıyı bul ve güncelle
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex].name = newName;
+                currentUser.name = newName;
+                
+                if (newPassword) {
+                    users[userIndex].password = newPassword;
+                }
+                
+                localStorage.setItem('users', JSON.stringify(users));
+                updateAuthButtons();
+                alert('Profil bilgileriniz güncellendi!');
+            }
+        }
+
+        // Yorum Modalı
+        function openReviewModal(productId, orderId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const reviewModal = document.createElement('div');
+            reviewModal.className = 'modal';
+            reviewModal.style.display = 'block';
+            reviewModal.innerHTML = `
+                <div class="auth-content">
+                    <button class="close-modal" onclick="this.parentElement.parentElement.remove()">×</button>
+                    <h3>⭐ ${product.name} - Yorum Yap</h3>
+                    
+                    <div class="form-group">
+                        <label>Puanınız</label>
+                        <div class="rating-input">
+                            ${[1,2,3,4,5].map(star => `
+                                <span class="star-rating" data-rating="${star}" onclick="setReviewRating(${star})">★</span>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Yorumunuz</label>
+                        <textarea class="form-control" id="reviewComment" placeholder="Ürün hakkındaki deneyimlerinizi paylaşın..." rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Resim Ekle (İsteğe bağlı)</label>
+                        <div class="image-upload-container">
+                            <button type="button" class="resim-yukle-btn" onclick="openReviewImageUploader()">
+                                📷 Resim Yükle
+                            </button>
+                        </div>
+                        <input type="text" class="form-control" id="reviewImage" placeholder="https://example.com/resim.jpg" style="margin-top: 8px;">
+                        <img src="" id="reviewImagePreview" class="review-image-preview">
+                    </div>
+                    
+                    <button class="btn-register" onclick="submitReview(${productId}, ${orderId})" style="width: 100%; padding: 12px;">
+                        📝 Yorumu Gönder
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(reviewModal);
+            document.body.style.overflow = 'hidden';
+            
+            // Yıldız rating event listener'ları
+            reviewModal.querySelectorAll('.star-rating').forEach(star => {
+                star.addEventListener('mouseover', function() {
+                    const rating = parseInt(this.dataset.rating);
+                    highlightReviewStars(rating, reviewModal);
+                });
+                
+                star.addEventListener('mouseout', function() {
+                    const currentRating = parseInt(reviewModal.querySelector('#reviewComment').dataset.currentRating) || 0;
+                    highlightReviewStars(currentRating, reviewModal);
+                });
+            });
+            
+            // Resim önizleme
+            reviewModal.querySelector('#reviewImage').addEventListener('input', function() {
+                const preview = reviewModal.querySelector('#reviewImagePreview');
+                if (this.value) {
+                    preview.src = this.value;
+                    preview.style.display = 'block';
+                } else {
+                    preview.style.display = 'none';
+                }
+            });
+        }
+
+        function setReviewRating(rating) {
+            const reviewModal = document.querySelector('.modal:last-child');
+            if (!reviewModal) return;
+            
+            reviewModal.querySelector('#reviewComment').dataset.currentRating = rating;
+            highlightReviewStars(rating, reviewModal);
+        }
+
+        function highlightReviewStars(rating, reviewModal) {
+            reviewModal.querySelectorAll('.star-rating').forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function openReviewImageUploader() {
+            openImageUploader('reviewImage');
+        }
+
+        function submitReview(productId, orderId) {
+            const reviewModal = document.querySelector('.modal:last-child');
+            if (!reviewModal) return;
+            
+            const rating = parseInt(reviewModal.querySelector('#reviewComment').dataset.currentRating) || 0;
+            const comment = reviewModal.querySelector('#reviewComment').value;
+            const image = reviewModal.querySelector('#reviewImage').value;
+            
+            if (rating === 0) {
+                alert('Lütfen puan verin!');
+                return;
+            }
+            
+            if (!comment.trim()) {
+                alert('Lütfen yorumunuzu yazın!');
+                return;
+            }
+            
+            const newReview = {
+                id: Date.now(),
+                productId: productId,
+                userId: currentUser.id,
+                rating: rating,
+                comment: comment,
+                image: image || null,
+                date: new Date().toISOString(),
+                approved: true
+            };
+            
+            reviews.push(newReview);
+            localStorage.setItem('reviews', JSON.stringify(reviews));
+            
+            // Ürün rating'ini güncelle
+            updateProductRating(productId);
+            
+            reviewModal.remove();
+            document.body.style.overflow = 'auto';
+            
+            alert('Yorumunuz başarıyla gönderildi!');
+            showUserProfile(); // Profili yenile
+        }
+
+        function updateProductRating(productId) {
+            const productReviews = reviews.filter(r => r.productId === productId && r.approved);
+            if (productReviews.length === 0) return;
+            
+            const averageRating = (productReviews.reduce((sum, review) => sum + review.rating, 0) / productReviews.length).toFixed(1);
+            const productIndex = products.findIndex(p => p.id === productId);
+            
+            if (productIndex !== -1) {
+                products[productIndex].rating = parseFloat(averageRating);
+                products[productIndex].reviews = productReviews.length;
+                localStorage.setItem('products', JSON.stringify(products));
+            }
+        }
+
+        // İndirim kodu uygulama
+        function applyDiscountCode() {
+            const codeInput = document.getElementById('discountCodeInput');
+            const code = codeInput.value.trim().toUpperCase();
+            const discountMessage = document.getElementById('discountMessage');
+            
+            if (!code) {
+                discountMessage.innerHTML = '<p style="color:var(--danger)">Lütfen bir indirim kodu girin!</p>';
+                return;
+            }
+            
+            const discount = discountCodes.find(d => 
+                d.code === code && 
+                d.active && 
+                new Date(d.expiryDate) > new Date()
+            );
+            
+            if (discount) {
+                appliedDiscount = discount;
+                discountMessage.innerHTML = `<p style="color:var(--success)">✅ İndirim kodu başarıyla uygulandı! %${discount.percentage} indirim</p>`;
+                updateCartDisplay();
+            } else {
+                appliedDiscount = null;
+                discountMessage.innerHTML = '<p style="color:var(--danger)">❌ Geçersiz veya süresi dolmuş indirim kodu!</p>';
+                updateCartDisplay();
+            }
+        }
+
+        // İndirim kodu yönetimi - Admin
+        function showDiscountManagement() {
+            const content = `
+                <h4>Tüm İndirim Kodları</h4>
+                <div class="admin-product-list">
+                    ${discountCodes.length > 0 ? discountCodes.map(discount => `
+                        <div class="admin-product-item">
+                            <div>
+                                <strong>${discount.code}</strong>
+                                <div style="font-size:12px;color:var(--gray)">
+                                    %${discount.percentage} indirim - 
+                                    ${discount.sellerId ? 'Satıcı: ' + sellers.find(s => s.id === discount.sellerId)?.name : 'Sistem'} -
+                                    ${new Date(discount.expiryDate).toLocaleDateString('tr-TR')}
+                                </div>
+                                <div style="font-size:11px;color:${discount.active ? 'var(--success)' : 'var(--danger)'}">
+                                    ${discount.active ? 'Aktif' : 'Pasif'}
+                                </div>
+                            </div>
+                            <div>
+                                <button class="btn" onclick="toggleDiscountStatus('${discount.code}')" style="background:${discount.active ? 'var(--danger)' : 'var(--success)'};color:white;padding:4px 8px;font-size:11px">
+                                    ${discount.active ? 'Pasif Yap' : 'Aktif Yap'}
+                                </button>
+                                <button class="btn" onclick="deleteDiscountCode('${discount.code}')" style="background:var(--danger);color:white;padding:4px 8px;font-size:11px">Sil</button>
+                            </div>
+                        </div>
+                    `).join('') : '<p style="padding:10px;text-align:center;color:var(--gray)">Henüz indirim kodu bulunmamaktadır.</p>'}
+                </div>
+            `;
+            document.getElementById('adminDiscountContent').innerHTML = content;
+        }
+
+        function showAddDiscountForm() {
+            const content = `
+                <h4>Yeni İndirim Kodu Oluştur</h4>
+                <div class="form-group">
+                    <label>İndirim Kodu</label>
+                    <input type="text" class="form-control" id="newDiscountCode" placeholder="YAZ2024" style="text-transform:uppercase">
+                </div>
+                <div class="form-group">
+                    <label>İndirim Yüzdesi</label>
+                    <input type="number" class="form-control" id="newDiscountPercentage" placeholder="10" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Bitiş Tarihi</label>
+                    <input type="date" class="form-control" id="newDiscountExpiry">
+                </div>
+                <div class="form-group">
+                    <label>Satıcı (Boş bırakırsanız sistem indirimi olur)</label>
+                    <select class="form-control" id="newDiscountSeller">
+                        <option value="">Sistem İndirimi</option>
+                        ${sellers.map(seller => `<option value="${seller.id}">${seller.name}</option>`).join('')}
+                    </select>
+                </div>
+                <button class="btn-register" onclick="addNewDiscount()">İndirim Kodu Ekle</button>
+            `;
+            document.getElementById('adminDiscountContent').innerHTML = content;
+        }
+
+        function addNewDiscount() {
+            const code = document.getElementById('newDiscountCode').value.trim().toUpperCase();
+            const percentage = parseInt(document.getElementById('newDiscountPercentage').value);
+            const expiryDate = document.getElementById('newDiscountExpiry').value;
+            const sellerId = document.getElementById('newDiscountSeller').value || null;
+            
+            if (!code || !percentage || !expiryDate) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+            
+            if (discountCodes.find(d => d.code === code)) {
+                alert('Bu kod zaten mevcut!');
+                return;
+            }
+            
+            const newDiscount = {
+                code,
+                percentage,
+                expiryDate: new Date(expiryDate).toISOString(),
+                sellerId: sellerId ? parseInt(sellerId) : null,
+                active: true,
+                createdBy: 'admin'
+            };
+            
+            discountCodes.push(newDiscount);
+            localStorage.setItem('discountCodes', JSON.stringify(discountCodes));
+            alert('İndirim kodu başarıyla eklendi!');
+            showDiscountManagement();
+        }
+
+        // Satıcı indirim kodları
+        function showSellerDiscounts() {
+            const sellerDiscounts = discountCodes.filter(d => d.sellerId === currentUser.sellerId);
+            const content = `
+                <h4>İndirim Kodlarım (${sellerDiscounts.length})</h4>
+                <div class="admin-product-list">
+                    ${sellerDiscounts.length > 0 ? sellerDiscounts.map(discount => `
+                        <div class="admin-product-item">
+                            <div>
+                                <strong>${discount.code}</strong>
+                                <div style="font-size:12px;color:var(--gray)">
+                                    %${discount.percentage} indirim - 
+                                    ${new Date(discount.expiryDate).toLocaleDateString('tr-TR')}
+                                </div>
+                                <div style="font-size:11px;color:${discount.active ? 'var(--success)' : 'var(--danger)'}">
+                                    ${discount.active ? 'Aktif' : 'Pasif'}
+                                </div>
+                            </div>
+                            <div>
+                                <button class="btn" onclick="toggleDiscountStatus('${discount.code}')" style="background:${discount.active ? 'var(--danger)' : 'var(--success)'};color:white;padding:4px 8px;font-size:11px">
+                                    ${discount.active ? 'Pasif Yap' : 'Aktif Yap'}
+                                </button>
+                            </div>
+                        </div>
+                    `).join('') : '<p style="padding:10px;text-align:center;color:var(--gray)">Henüz indirim kodu bulunmamaktadır.</p>'}
+                </div>
+            `;
+            document.getElementById('sellerDiscountContent').innerHTML = content;
+        }
+
+        function showAddSellerDiscountForm() {
+            const content = `
+                <h4>Yeni İndirim Kodu Oluştur</h4>
+                <div class="form-group">
+                    <label>İndirim Kodu</label>
+                    <input type="text" class="form-control" id="newSellerDiscountCode" placeholder="MAĞAZA2024" style="text-transform:uppercase">
+                </div>
+                <div class="form-group">
+                    <label>İndirim Yüzdesi</label>
+                    <input type="number" class="form-control" id="newSellerDiscountPercentage" placeholder="15" min="1" max="50">
+                </div>
+                <div class="form-group">
+                    <label>Bitiş Tarihi</label>
+                    <input type="date" class="form-control" id="newSellerDiscountExpiry">
+                </div>
+                <button class="btn-register" onclick="addNewSellerDiscount()">İndirim Kodu Ekle</button>
+            `;
+            document.getElementById('sellerDiscountContent').innerHTML = content;
+        }
+
+        function addNewSellerDiscount() {
+            const code = document.getElementById('newSellerDiscountCode').value.trim().toUpperCase();
+            const percentage = parseInt(document.getElementById('newSellerDiscountPercentage').value);
+            const expiryDate = document.getElementById('newSellerDiscountExpiry').value;
+            
+            if (!code || !percentage || !expiryDate) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+            
+            if (discountCodes.find(d => d.code === code)) {
+                alert('Bu kod zaten mevcut!');
+                return;
+            }
+            
+            const newDiscount = {
+                code,
+                percentage,
+                expiryDate: new Date(expiryDate).toISOString(),
+                sellerId: currentUser.sellerId,
+                active: true,
+                createdBy: 'seller'
+            };
+            
+            discountCodes.push(newDiscount);
+            localStorage.setItem('discountCodes', JSON.stringify(discountCodes));
+            alert('İndirim kodu başarıyla eklendi!');
+            showSellerDiscounts();
+        }
+
+        function toggleDiscountStatus(code) {
+            const discount = discountCodes.find(d => d.code === code);
+            if (discount) {
+                discount.active = !discount.active;
+                localStorage.setItem('discountCodes', JSON.stringify(discountCodes));
+                alert(`İndirim kodu ${discount.active ? 'aktif' : 'pasif'} hale getirildi!`);
+                
+                if (currentUser.isAdmin) {
+                    showDiscountManagement();
+                } else if (currentUser.isSeller) {
+                    showSellerDiscounts();
+                }
+            }
+        }
+
+        function deleteDiscountCode(code) {
+            if (confirm('Bu indirim kodunu silmek istediğinizden emin misiniz?')) {
+                discountCodes = discountCodes.filter(d => d.code !== code);
+                localStorage.setItem('discountCodes', JSON.stringify(discountCodes));
+                alert('İndirim kodu silindi!');
+                showDiscountManagement();
+            }
+        }
+
+        // Sepet görüntüleme - İndirimli fiyatları gösterecek şekilde güncellendi
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cartItems');
+            const cartSummary = document.getElementById('cartSummary');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="padding:20px;text-align:center;color:var(--gray)">Sepetiniz boş</p>';
+                cartSummary.innerHTML = '';
+                return;
+            }
+            
+            let subtotal = 0;
+            cartItems.innerHTML = cart.map(item => {
+                const product = products.find(p => p.id === item.productId);
+                subtotal += product.price * item.quantity;
+                return `
+                <div class="admin-product-item" style="margin-bottom:10px;padding:15px;border:1px solid var(--border-color);border-radius:8px">
+                    <img src="${product.image}" alt="${product.name}" style="width:50px;height:50px;object-fit:cover;border-radius:5px">
+                    <div style="flex:1;margin-left:10px">
+                        <div style="font-weight:600;font-size:14px">${product.name}</div>
+                        <div style="color:var(--primary);font-size:13px">${product.price} TL x ${item.quantity}</div>
+                    </div>
+                    <button onclick="removeFromCart(${item.productId})" style="background:var(--danger);color:white;border:none;padding:8px 12px;border-radius:4px;cursor:pointer">×</button>
+                </div>`;
+            }).join('');
+            
+            const shipping = subtotal >= 500 ? 0 : 50;
+            let discountAmount = 0;
+            let total = subtotal + shipping;
+            
+            // İndirim uygula
+            if (appliedDiscount) {
+                discountAmount = (subtotal * appliedDiscount.percentage) / 100;
+                total = subtotal - discountAmount + shipping;
+            }
+            
+            cartSummary.innerHTML = `
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px">
+                <span>Sepet Tutarı:</span>
+                <span>${subtotal} TL</span>
+            </div>
+            ${appliedDiscount ? `
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;color:var(--success)">
+                <span>İndirim (${appliedDiscount.percentage}%):</span>
+                <span>-${discountAmount.toFixed(2)} TL</span>
+            </div>
+            ` : ''}
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px">
+                <span>Kargo:</span>
+                <span style="${shipping===0?'color:var(--success);font-weight:600':''}">${shipping===0?'ÜCRETSİZ':'50 TL'}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-weight:600;border-top:1px solid var(--border-color);padding-top:8px;margin-top:8px;font-size:16px">
+                <span>Toplam:</span>
+                <span>${total.toFixed(2)} TL</span>
+            </div>`;
+        }
+
+        // Sepetten ürün kaldır
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.productId !== productId);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartDisplay();
+            updateCartCount();
+        }
+
+        // Auth butonlarını güncelle - Profil butonu eklendi
+        function updateAuthButtons() {
+            const authButtons = document.getElementById('authButtons');
+            if (currentUser) {
+                if (currentUser.isAdmin) {
+                    authButtons.innerHTML = `
+                        <span style="color:white;font-weight:600">${currentUser.name}</span>
+                        <button class="btn btn-admin" onclick="openAdminModal()">Panel</button>
+                        <button class="btn btn-login" onclick="openUserProfile()">Profil</button>
+                        <button class="btn btn-login" onclick="logout()">Çıkış</button>
+                    `;
+                } else if (currentUser.isSeller) {
+                    authButtons.innerHTML = `
+                        <span style="color:white;font-weight:600">${currentUser.name}</span>
+                        <button class="btn btn-seller" onclick="openSellerModal()">Satıcı Panel</button>
+                        <button class="btn btn-login" onclick="openUserProfile()">Profil</button>
+                        <button class="btn btn-login" onclick="logout()">Çıkış</button>
+                    `;
+                } else {
+                    authButtons.innerHTML = `
+                        <span style="color:white;font-weight:600">${currentUser.name}</span>
+                        <button class="btn btn-login" onclick="openUserProfile()">Profil</button>
+                        <button class="btn btn-login" onclick="logout()">Çıkış</button>
+                    `;
+                }
+                
+                // Kullanıcı giriş yaptığında adresleri yükle
+                loadUserAddresses();
+            } else {
+                authButtons.innerHTML = `
+                    <button class="btn btn-login" onclick="openAuthModal('login')">Giriş</button>
+                    <button class="btn btn-register" onclick="openAuthModal('register')">Kayıt</button>
+                `;
+            }
+        }
+
+        // Satıcı Mağaza Ayarları
+        function showStoreSettings() {
+            const seller = sellers.find(s => s.id === currentUser.sellerId);
+            if (!seller) return;
+            
+            const content = `
+                <h4>Mağaza Bilgileri</h4>
+                <div class="form-group">
+                    <label>Mağaza Adı</label>
+                    <input type="text" class="form-control" id="storeName" value="${seller.name}">
+                </div>
+                <div class="form-group">
+                    <label>Telefon</label>
+                    <input type="text" class="form-control" id="storePhone" value="${seller.phone}">
+                </div>
+                <div class="form-group">
+                    <label>E-posta</label>
+                    <input type="email" class="form-control" id="storeEmail" value="${seller.email}">
+                </div>
+                <div class="form-group">
+                    <label>Adres</label>
+                    <textarea class="form-control" id="storeAddress" rows="3">${seller.address}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Mağaza Açıklaması</label>
+                    <textarea class="form-control" id="storeDescription" rows="4">${seller.description}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Formspree ID (Sipariş bildirimleri için)</label>
+                    <input type="text" class="form-control" id="storeFormspreeId" value="${seller.formspreeEmail || ''}" placeholder="Formspree form ID'nizi girin">
+                    <small style="color: var(--gray); font-size: 12px;">
+                        Formspree.io'dan ücretsiz form oluşturup ID'sini buraya girin. Siparişler mailinize gelsin.
+                    </small>
+                </div>
+                <button class="btn-register" onclick="updateStoreSettings()">Mağaza Bilgilerini Güncelle</button>
+            `;
+            document.getElementById('sellerStoreContent').innerHTML = content;
+        }
+
+        function showStoreCustomization() {
+            const seller = sellers.find(s => s.id === currentUser.sellerId);
+            if (!seller) return;
+            
+            const content = `
+                <h4>Mağaza Görünümünü Özelleştir</h4>
+                <div class="store-customization">
+                    <div>
+                        <div class="form-group">
+                            <label>Mağaza Logosu URL</label>
+                            <div class="image-upload-container">
+                                <button type="button" class="resim-yukle-btn" onclick="openImageUploader('storeLogo')">
+                                    📷 Logo Yükle
+                                </button>
+                            </div>
+                            <input type="text" class="form-control" id="storeLogo" value="${seller.logo}" placeholder="https://example.com/logo.jpg">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Mağaza Banner URL</label>
+                            <div class="image-upload-container">
+                                <button type="button" class="resim-yukle-btn" onclick="openImageUploader('storeBanner')">
+                                    📷 Banner Yükle
+                                </button>
+                            </div>
+                            <input type="text" class="form-control" id="storeBanner" value="${seller.banner || ''}" placeholder="https://example.com/banner.jpg">
+                        </div>
+                        
+                        <button class="btn-register" onclick="updateStoreCustomization()">Mağaza Görünümünü Güncelle</button>
+                    </div>
+                    
+                    <div class="store-preview">
+                        <h4>Mağaza Önizleme</h4>
+                        <div class="preview-header">
+                            <img src="${seller.logo}" alt="Logo" class="preview-logo" id="previewLogo">
+                            <h3 id="previewName">${seller.name}</h3>
+                            <p id="previewDescription">${seller.description}</p>
+                        </div>
+                        <img src="${seller.banner || 'https://images.unsplash.com/photo-1496171367470-9ed9a91ea931?w=800'}" alt="Banner" class="preview-banner" id="previewBanner">
+                        <div class="seller-store-stats">
+                            <div class="seller-stat">
+                                <div class="seller-stat-value">${seller.productsCount || 0}</div>
+                                <div class="seller-stat-label">Ürün</div>
+                            </div>
+                            <div class="seller-stat">
+                                <div class="seller-stat-value">${seller.rating}</div>
+                                <div class="seller-stat-label">Puan</div>
+                            </div>
+                            <div class="seller-stat">
+                                <div class="seller-stat-value">${seller.followers || 0}</div>
+                                <div class="seller-stat-label">Takipçi</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('sellerStoreContent').innerHTML = content;
+            
+            // Önizleme güncellemeleri için event listener'lar
+            document.getElementById('storeLogo').addEventListener('input', function() {
+                document.getElementById('previewLogo').src = this.value;
+            });
+            
+            document.getElementById('storeBanner').addEventListener('input', function() {
+                document.getElementById('previewBanner').src = this.value;
+            });
+        }
+
+        function updateStoreSettings() {
+            const sellerIndex = sellers.findIndex(s => s.id === currentUser.sellerId);
+            if (sellerIndex === -1) return;
+            
+            const name = document.getElementById('storeName').value;
+            const phone = document.getElementById('storePhone').value;
+            const email = document.getElementById('storeEmail').value;
+            const address = document.getElementById('storeAddress').value;
+            const description = document.getElementById('storeDescription').value;
+            const formspreeId = document.getElementById('storeFormspreeId').value;
+            
+            if (!name || !phone || !email || !address) {
+                alert('Lütfen zorunlu alanları doldurun!');
+                return;
+            }
+            
+            // Satıcı bilgilerini güncelle
+            sellers[sellerIndex] = {
+                ...sellers[sellerIndex],
+                name,
+                phone,
+                email,
+                address,
+                description,
+                formspreeEmail: formspreeId
+            };
+            
+            // Ürünlerdeki satıcı adını güncelle
+            products.forEach(product => {
+                if (product.sellerId === currentUser.sellerId) {
+                    product.seller = name;
+                }
+            });
+            
+            localStorage.setItem('sellers', JSON.stringify(sellers));
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            alert('Mağaza bilgileri başarıyla güncellendi!');
+        }
+
+        function updateStoreCustomization() {
+            const sellerIndex = sellers.findIndex(s => s.id === currentUser.sellerId);
+            if (sellerIndex === -1) return;
+            
+            const logo = document.getElementById('storeLogo').value;
+            const banner = document.getElementById('storeBanner').value;
+            
+            if (!logo) {
+                alert('Lütfen mağaza logosu URL\'sini girin!');
+                return;
+            }
+            
+            sellers[sellerIndex].logo = logo;
+            sellers[sellerIndex].banner = banner;
+            
+            localStorage.setItem('sellers', JSON.stringify(sellers));
+            alert('Mağaza görünümü başarıyla güncellendi!');
+        }
+
+        // Geliştirilmiş Resim Yükleme Sistemi
+        function openImageUploader(targetField) {
+            const uploadWindow = window.open('', '_blank', 'width=600,height=500');
+            uploadWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Resim Yükle - ShopPlus</title>
+                    <style>
+                        body { 
+                            font-family: 'Segoe UI', sans-serif; 
+                            margin: 0; 
+                            padding: 20px; 
+                            background: #f5f5f5; 
+                        }
+                        .container { 
+                            max-width: 500px; 
+                            margin: 0 auto; 
+                            background: white; 
+                            padding: 25px; 
+                            border-radius: 12px; 
+                            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+                        }
+                        .upload-area { 
+                            border: 3px dashed #ccc; 
+                            padding: 50px 20px; 
+                            text-align: center; 
+                            margin: 20px 0; 
+                            cursor: pointer; 
+                            border-radius: 10px; 
+                            transition: all 0.3s ease;
+                            background: #fafafa;
+                        }
+                        .upload-area:hover { 
+                            border-color: #FF6B35; 
+                            background: #fff0f0;
+                        }
+                        .upload-area.dragover {
+                            border-color: #FF6B35;
+                            background: #ffe0e0;
+                        }
+                        .btn { 
+                            background: #FF6B35; 
+                            color: white; 
+                            border: none; 
+                            padding: 12px 24px; 
+                            border-radius: 6px; 
+                            cursor: pointer; 
+                            margin: 5px; 
+                            font-size: 14px;
+                            font-weight: 600;
+                            transition: all 0.3s ease;
+                        }
+                        .btn:hover {
+                            background: #E55A2B;
+                            transform: translateY(-2px);
+                        }
+                        .btn-secondary {
+                            background: #6C757D;
+                        }
+                        .btn-secondary:hover {
+                            background: #545b62;
+                        }
+                        .link-result { 
+                            margin-top: 20px; 
+                            padding: 20px; 
+                            background: #f8f9fa; 
+                            border-radius: 8px; 
+                            border: 1px solid #e9ecef;
+                        }
+                        .link-actions { 
+                            margin-top: 15px; 
+                            display: flex;
+                            gap: 10px;
+                        }
+                        .preview-container {
+                            margin: 15px 0;
+                            text-align: center;
+                        }
+                        .preview-image {
+                            max-width: 100%;
+                            max-height: 200px;
+                            border-radius: 8px;
+                            border: 2px solid #e9ecef;
+                        }
+                        h2 { color: #333; margin-bottom: 10px; }
+                        p { color: #666; margin-bottom: 20px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <h2>📷 Resim Yükleme</h2>
+                        <p>Resminizi yükleyin ve paylaşılabilir link alın</p>
+                        
+                        <div class="upload-area" id="uploadArea">
+                            <p style="font-size: 48px; margin: 0;">📁</p>
+                            <p style="font-weight: 600; margin: 10px 0;">Resmi buraya sürükleyin veya tıklayın</p>
+                            <p style="color: #666; font-size: 14px; margin: 0;">
+                                PNG, JPG, GIF dosyaları (Max. 5MB)
+                            </p>
+                            <input type="file" id="fileInput" style="display:none" accept="image/*">
+                        </div>
+                        
+                        <div class="preview-container" id="previewContainer" style="display:none">
+                            <h4>Önizleme:</h4>
+                            <img id="imagePreview" class="preview-image" src="" alt="Önizleme">
+                        </div>
+                        
+                        <div style="text-align: center; margin: 20px 0;">
+                            <button class="btn" onclick="generateLink()">🔄 Link Oluştur</button>
+                            <button class="btn btn-secondary" onclick="window.close()">❌ Kapat</button>
+                        </div>
+                        
+                        <div class="link-result" id="linkResult" style="display:none">
+                            <h3 style="color: #28A745; margin-top: 0;">✅ Başarılı!</h3>
+                            <p>Resim linkiniz hazır:</p>
+                            <div style="background: white; padding: 12px; border-radius: 6px; border: 1px solid #ddd; margin: 10px 0;">
+                                <code id="imageLink" style="word-break: break-all; font-size: 12px;"></code>
+                            </div>
+                            <div class="link-actions">
+                                <button class="btn" onclick="copyLink()">📋 Linki Kopyala</button>
+                                <button class="btn" onclick="useLink()" style="background: #28A745;">✅ Linki Kullan</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <script>
+                        let currentImageLink = '';
+                        let currentFileName = '';
+                        
+                        const uploadArea = document.getElementById('uploadArea');
+                        const fileInput = document.getElementById('fileInput');
+                        const previewContainer = document.getElementById('previewContainer');
+                        const imagePreview = document.getElementById('imagePreview');
+                        
+                        // Tıklama ile dosya seçme
+                        uploadArea.addEventListener('click', () => fileInput.click());
+                        
+                        // Dosya seçildiğinde
+                        fileInput.addEventListener('change', function(e) {
+                            if (this.files && this.files[0]) {
+                                handleFileSelect(this.files[0]);
+                            }
+                        });
+                        
+                        // Drag and drop functionality
+                        uploadArea.addEventListener('dragover', (e) => {
+                            e.preventDefault();
+                            uploadArea.classList.add('dragover');
+                        });
+                        
+                        uploadArea.addEventListener('dragleave', () => {
+                            uploadArea.classList.remove('dragover');
+                        });
+                        
+                        uploadArea.addEventListener('drop', (e) => {
+                            e.preventDefault();
+                            uploadArea.classList.remove('dragover');
+                            const files = e.dataTransfer.files;
+                            if (files.length > 0) {
+                                handleFileSelect(files[0]);
+                            }
+                        });
+                        
+                        function handleFileSelect(file) {
+                            // Dosya tipi kontrolü
+                            if (!file.type.startsWith('image/')) {
+                                alert('Lütfen sadece resim dosyası seçin!');
+                                return;
+                            }
+                            
+                            // Dosya boyutu kontrolü (5MB)
+                            if (file.size > 5 * 1024 * 1024) {
+                                alert('Dosya boyutu 5MB\\'den küçük olmalıdır!');
+                                return;
+                            }
+                            
+                            currentFileName = file.name;
+                            
+                            // Önizleme göster
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                imagePreview.src = e.target.result;
+                                previewContainer.style.display = 'block';
+                            };
+                            reader.readAsDataURL(file);
+                            
+                            alert('Resim seçildi: ' + file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)');
+                        }
+                        
+                        function generateLink() {
+                            if (!currentFileName) {
+                                alert('Lütfen önce bir resim seçin!');
+                                return;
+                            }
+                            
+                            // Mock image URL - gerçek uygulamada burada resim sunucuya yüklenir
+                            const mockImageUrl = 'https://images.unsplash.com/photo-';
+                            const randomId = Math.random().toString(36).substring(2, 15);
+                            currentImageLink = mockImageUrl + randomId + '?auto=format&fit=crop&w=500&h=500&q=80';
+                            
+                            document.getElementById('imageLink').textContent = currentImageLink;
+                            document.getElementById('linkResult').style.display = 'block';
+                            
+                            // Sayfayı kaydır
+                            document.getElementById('linkResult').scrollIntoView({ behavior: 'smooth' });
+                        }
+                        
+                        function copyLink() {
+                            navigator.clipboard.writeText(currentImageLink).then(() => {
+                                alert('✅ Link panoya kopyalandı!');
+                            }).catch(() => {
+                                // Fallback
+                                const tempInput = document.createElement('input');
+                                tempInput.value = currentImageLink;
+                                document.body.appendChild(tempInput);
+                                tempInput.select();
+                                document.execCommand('copy');
+                                document.body.removeChild(tempInput);
+                                alert('✅ Link panoya kopyalandı!');
+                            });
+                        }
+                        
+                        function useLink() {
+                            if (window.opener && currentImageLink) {
+                                // Hedef alanı belirle
+                                const targetField = '${targetField}';
+                                window.opener.document.getElementById(targetField).value = currentImageLink;
+                                
+                                // Önizleme güncelle
+                                if (window.opener.document.getElementById('preview' + targetField.charAt(0).toUpperCase() + targetField.slice(1))) {
+                                    window.opener.document.getElementById('preview' + targetField.charAt(0).toUpperCase() + targetField.slice(1)).src = currentImageLink;
+                                }
+                                
+                                alert('✅ Link başarıyla eklendi!');
+                                window.close();
+                            }
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `);
+        }
+
+        // Satıcı mağaza görüntüleme - Takip butonu çalışır hale getirildi
+        function openSellerStore(sellerId) {
+            const seller = sellers.find(s => s.id === sellerId);
+            if (!seller) return;
+            
+            const sellerProducts = products.filter(p => p.sellerId === sellerId && p.approved);
+            const userFollowedSellers = followedSellers[currentUser?.id] || [];
+            const isFollowing = userFollowedSellers.includes(sellerId);
+            
+            document.getElementById('sellerStoreContent').innerHTML = `
+                <div class="seller-store-header">
+                    <img src="${seller.logo}" alt="${seller.name}" class="seller-store-logo">
+                    <div class="seller-store-info">
+                        <h2>${seller.name}</h2>
+                        <div class="seller-store-stats">
+                            <div class="seller-stat">
+                                <div class="seller-stat-value">${sellerProducts.length}</div>
+                                <div class="seller-stat-label">Ürün</div>
+                            </div>
+                            <div class="seller-stat">
+                                <div class="seller-stat-value">${seller.rating}</div>
+                                <div class="seller-stat-label">Puan</div>
+                            </div>
+                            <div class="seller-stat">
+                                <div class="seller-stat-value">${seller.followers || 0}</div>
+                                <div class="seller-stat-label">Takipçi</div>
+                            </div>
+                            <div class="seller-stat">
+                                <div class="seller-stat-value">${Math.floor((Date.now() - new Date(seller.joinDate).getTime()) / (1000*60*60*24))}</div>
+                                <div class="seller-stat-label">Gündür</div>
+                            </div>
+                        </div>
+                        <div class="seller-store-description">
+                            <p>${seller.description}</p>
+                            <p><strong>İletişim:</strong> ${seller.phone} | ${seller.email}</p>
+                            <p><strong>Adres:</strong> ${seller.address}</p>
+                        </div>
+                        <button class="follow-btn ${isFollowing ? 'following' : ''}" 
+                                onclick="toggleFollowSeller(${seller.id})" style="margin-top:10px">
+                            ${isFollowing ? '✔ Takip Ediliyor' : '+ Takip Et'}
+                        </button>
+                    </div>
+                </div>
+                <div class="products-section">
+                    <h3>${seller.name} Ürünleri</h3>
+                    <div class="products-grid">
+                        ${sellerProducts.length > 0 ? sellerProducts.map(product => {
+                            const discountPercent = product.discount ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
+                            return `
+                            <div class="product-card" onclick="openProductDetail(${product.id})">
+                                ${product.badge ? `<div class="product-badge ${product.discount ? 'discount' : ''}">${product.badge}</div>` : ''}
+                                ${product.discount ? `<div class="discount-percent">%${discountPercent}</div>` : ''}
+                                <button class="favorite-btn ${favorites.includes(product.id) ? 'active' : ''}" onclick="event.stopPropagation();toggleFavorite(${product.id})">${favorites.includes(product.id) ? '❤️' : '🤍'}</button>
+                                <img src="${product.image}" alt="${product.name}" class="product-image">
+                                <div class="product-info">
+                                    <div class="product-category">${getCategoryName(product.category)}</div>
+                                    <h3 class="product-name">${product.name}</h3>
+                                    <div class="price-container">
+                                        <div class="product-price">${product.price} TL</div>
+                                        ${product.discount ? `<div class="original-price">${product.originalPrice} TL</div>` : ''}
+                                    </div>
+                                    <button class="btn-add-cart" onclick="event.stopPropagation();addToCart(${product.id})">Sepete Ekle</button>
+                                </div>
+                            </div>`;
+                        }).join('') : '<p style="grid-column:1/-1;text-align:center;padding:40px;color:var(--gray)">Bu mağazada henüz ürün bulunmamaktadır.</p>'}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('sellerStoreModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Admin Panel - Yeni Satıcı Ekleme (Formspree ID ile)
+        function showAddSellerForm() {
+            const content = `
+                <h4>Yeni Satıcı Ekle</h4>
+                <div class="form-group">
+                    <label>Satıcı Adı</label>
+                    <input type="text" class="form-control" id="newSellerName" placeholder="Mağaza adı">
+                </div>
+                <div class="form-group">
+                    <label>E-posta</label>
+                    <input type="email" class="form-control" id="newSellerEmail" placeholder="satıcı@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" class="form-control" id="newSellerPassword" placeholder="Şifre">
+                </div>
+                <div class="form-group">
+                    <label>Telefon</label>
+                    <input type="text" class="form-control" id="newSellerPhone" placeholder="0555 123 4567">
+                </div>
+                <div class="form-group">
+                    <label>Adres</label>
+                    <textarea class="form-control" id="newSellerAddress" placeholder="Mağaza adresi" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Açıklama</label>
+                    <textarea class="form-control" id="newSellerDescription" placeholder="Mağaza açıklaması" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Formspree ID</label>
+                    <input type="text" class="form-control" id="newSellerFormspreeId" placeholder="Formspree form ID">
+                    <small style="color: var(--gray); font-size: 12px;">
+                        Formspree.io'dan form oluşturup ID'sini buraya girin. Siparişler satıcıya mail olarak gidecek.
+                    </small>
+                </div>
+                <button class="btn-register" onclick="addNewSeller()">Satıcı Ekle</button>
+            `;
+            document.getElementById('adminSellerContent').innerHTML = content;
+        }
+
+        function addNewSeller() {
+            const name = document.getElementById('newSellerName').value;
+            const email = document.getElementById('newSellerEmail').value;
+            const password = document.getElementById('newSellerPassword').value;
+            const phone = document.getElementById('newSellerPhone').value;
+            const address = document.getElementById('newSellerAddress').value;
+            const description = document.getElementById('newSellerDescription').value;
+            const formspreeId = document.getElementById('newSellerFormspreeId').value;
+            
+            if (!name || !email || !password || !phone || !address) {
+                alert('Lütfen zorunlu alanları doldurun!');
+                return;
+            }
+            
+            if (sellers.find(s => s.email === email)) {
+                alert('Bu e-posta adresi zaten kullanılıyor!');
+                return;
+            }
+            
+            const newSeller = {
+                id: Date.now(),
+                name,
+                email,
+                password,
+                phone,
+                address,
+                description: description || `${name} - Güvenilir alışveriş`,
+                status: "active",
+                logo: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=300",
+                banner: "https://images.unsplash.com/photo-1496171367470-9ed9a91ea931?w=800",
+                rating: 5.0,
+                joinDate: new Date().toISOString(),
+                formspreeEmail: formspreeId,
+                followers: 0,
+                productsCount: 0
+            };
+            
+            sellers.push(newSeller);
+            localStorage.setItem('sellers', JSON.stringify(sellers));
+            
+            alert('Satıcı başarıyla eklendi!');
+            showSellerManagement();
+        }
+
+        // Diğer gerekli fonksiyonlar (mevcut kodunuzdaki diğer tüm fonksiyonlar burada olacak)
+        // Ürünleri yükleme fonksiyonu
+        function loadProducts(category = 'all') {
+            const filteredProducts = category === 'all' ? products.filter(p => p.approved) : products.filter(p => p.category === category && p.approved);
+            const productsGrid = document.getElementById('productsGrid');
+            
+            if (filteredProducts.length === 0) {
+                productsGrid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:var(--gray)">Bu kategoride ürün bulunmamaktadır.</p>';
+                return;
+            }
+            
+            productsGrid.innerHTML = filteredProducts.map(product => {
+                const discountPercent = product.discount ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
+                const productReviews = reviews.filter(r => r.productId === product.id && r.approved);
+                const averageRating = productReviews.length > 0 ? 
+                    (productReviews.reduce((sum, review) => sum + review.rating, 0) / productReviews.length).toFixed(1) : product.rating;
+                
+                return `
+                <div class="product-card" onclick="openProductDetail(${product.id})">
+                    ${product.badge ? `<div class="product-badge ${product.discount ? 'discount' : ''}">${product.badge}</div>` : ''}
+                    ${product.discount ? `<div class="discount-percent">%${discountPercent}</div>` : ''}
+                    <button class="favorite-btn ${favorites.includes(product.id) ? 'active' : ''}" onclick="event.stopPropagation();toggleFavorite(${product.id})">${favorites.includes(product.id) ? '❤️' : '🤍'}</button>
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-category">${getCategoryName(product.category)}</div>
+                        <h3 class="product-name">${product.name}</h3>
+                        <div class="price-container">
+                            <div class="product-price">${product.price} TL</div>
+                            ${product.discount ? `<div class="original-price">${product.originalPrice} TL</div>` : ''}
+                        </div>
+                        <div class="product-rating">
+                            <div class="rating-stars">${'★'.repeat(Math.floor(averageRating))}${'☆'.repeat(5-Math.floor(averageRating))}</div>
+                            <span>${averageRating} (${productReviews.length})</span>
+                        </div>
+                        <div class="product-seller" onclick="event.stopPropagation();openSellerStore(${product.sellerId})">${product.seller}</div>
+                        <button class="btn-add-cart" onclick="event.stopPropagation();addToCart(${product.id})">Sepete Ekle</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // Kategori ismini getir
+        function getCategoryName(category) {
+            const categories = {
+                electronics: 'Elektronik', fashion: 'Giyim', home: 'Ev & Yaşam',
+                jewelry: 'Takı', food: 'Restoran', sports: 'Spor',
+                books: 'Kitap', beauty: 'Kozmetik'
+            };
+            return categories[category] || category;
+        }
+
+        // Adres yönetimi fonksiyonları
+        function toggleAdresEkle() {
+            const form = document.getElementById('adresEkleForm');
+            form.style.display = form.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function adresEkle() {
+            const adi = document.getElementById('yeniAdresAdi').value;
+            const adres = document.getElementById('yeniAdres').value;
+            
+            if (!adi || !adres) {
+                alert('Lütfen adres adı ve adres bilgisini girin!');
+                return;
+            }
+            
+            if (!currentUser) {
+                alert('Adres eklemek için giriş yapmalısınız!');
+                return;
+            }
+            
+            if (!userAddresses[currentUser.id]) {
+                userAddresses[currentUser.id] = [];
+            }
+            
+            const yeniAdres = {
+                id: Date.now(),
+                adi: adi,
+                adres: adres
+            };
+            
+            userAddresses[currentUser.id].push(yeniAdres);
+            localStorage.setItem('userAddresses', JSON.stringify(userAddresses));
+            
+            // Formu temizle
+            document.getElementById('yeniAdresAdi').value = '';
+            document.getElementById('yeniAdres').value = '';
+            document.getElementById('adresEkleForm').style.display = 'none';
+            
+            // Adres listesini güncelle
+            loadUserAddresses();
+            
+            alert('Adres başarıyla eklendi!');
+        }
+
+        function loadUserAddresses() {
+            if (!currentUser) return;
+            
+            const adresListesi = document.getElementById('adresListesi');
+            const adresSecimi = document.getElementById('adresSecimi');
+            
+            const addresses = userAddresses[currentUser.id] || [];
+            
+            if (addresses.length === 0) {
+                adresListesi.innerHTML = '<p style="color:var(--gray);text-align:center;">Henüz adres eklenmemiş</p>';
+                adresSecimi.innerHTML = '<option value="">Lütfen adres seçin</option>';
+                return;
+            }
+            
+            // Adres listesi
+            adresListesi.innerHTML = addresses.map(adres => `
+                <div class="adres-item">
+                    <div class="adres-bilgisi">
+                        <h4>${adres.adi}</h4>
+                        <p>${adres.adres}</p>
+                    </div>
+                    <button class="adres-sil" onclick="adresSil(${adres.id})">Sil</button>
+                </div>
+            `).join('');
+            
+            // Adres seçimi dropdown
+            adresSecimi.innerHTML = '<option value="">Lütfen adres seçin</option>' + 
+                addresses.map(adres => `<option value="${adres.id}">${adres.adi} - ${adres.adres.substring(0, 30)}...</option>`).join('');
+        }
+
+        function adresSil(adresId) {
+            if (!confirm('Bu adresi silmek istediğinizden emin misiniz?')) return;
+            
+            if (currentUser && userAddresses[currentUser.id]) {
+                userAddresses[currentUser.id] = userAddresses[currentUser.id].filter(a => a.id !== adresId);
+                localStorage.setItem('userAddresses', JSON.stringify(userAddresses));
+                loadUserAddresses();
+            }
+        }
+
+        // Ürün detayını aç
+        function openProductDetail(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const discountPercent = product.discount ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
+            const productReviews = reviews.filter(r => r.productId === product.id && r.approved);
+            const averageRating = productReviews.length > 0 ? 
+                (productReviews.reduce((sum, review) => sum + review.rating, 0) / productReviews.length).toFixed(1) : product.rating;
+            
+            // Satıcı bilgilerini al
+            const seller = sellers.find(s => s.id === product.sellerId);
+            const userFollowedSellers = followedSellers[currentUser?.id] || [];
+            const isFollowing = userFollowedSellers.includes(seller.id);
+            
+            // Kullanıcının bu ürünü satın alıp almadığını kontrol et
+            const userPurchased = currentUser ? 
+                orders.some(order => order.userId === currentUser.id && order.status === 'completed' && 
+                order.products.some(item => item.productId === productId)) : false;
+            
+            document.getElementById('productDetailContent').innerHTML = `
+                <div class="product-gallery">
+                    <img src="${product.image}" alt="${product.name}">
+                </div>
+                <div class="product-info-detail">
+                    <h1>${product.name}</h1>
+                    <div class="product-rating">
+                        <div class="rating-stars">${'★'.repeat(Math.floor(averageRating))}${'☆'.repeat(5-Math.floor(averageRating))}</div>
+                        <span>${averageRating} (${productReviews.length} değerlendirme)</span>
+                    </div>
+                    
+                    <!-- Satıcı Profili -->
+                    ${seller ? `
+                    <div class="seller-profile">
+                        <img src="${seller.logo}" alt="${seller.name}" class="seller-avatar">
+                        <div class="seller-info">
+                            <div class="seller-name">${seller.name}</div>
+                            <div class="seller-rating">
+                                <div class="rating-stars">${'★'.repeat(Math.floor(seller.rating))}${'☆'.repeat(5-Math.floor(seller.rating))}</div>
+                                <span>${seller.rating}</span>
+                            </div>
+                            <div class="seller-stats">
+                                <div class="seller-stat">${seller.followers || 0} takipçi</div>
+                                <div class="seller-stat">${seller.productsCount || 0} ürün</div>
+                                <div class="seller-stat">%${Math.floor(seller.rating * 20)} memnuniyet</div>
+                            </div>
+                        </div>
+                        <button class="follow-btn ${isFollowing ? 'following' : ''}" 
+                                onclick="toggleFollowSeller(${seller.id})">
+                            ${isFollowing ? '✔ Takip Ediliyor' : '+ Takip Et'}
+                        </button>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="product-prices">
+                        <span class="current-price">${product.price} TL</span>
+                        ${product.discount ? `
+                            <span class="old-price">${product.originalPrice} TL</span>
+                            <span class="discount-percent-large">%${discountPercent} İNDİRİM</span>
+                        ` : ''}
+                    </div>
+                    <div class="shipping-info">
+                        <span class="shipping-free">🚚 500 TL üzeri kargo bedava!</span>
+                        <p>Standart kargo: 50.00 TL</p>
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn-buy" onclick="addToCart(${product.id});closeProductModal();openCart();">Sepete Ekle</button>
+                        <button class="btn-favorite ${favorites.includes(product.id) ? 'active' : ''}" onclick="toggleFavorite(${product.id})">${favorites.includes(product.id) ? '❤️ Favorilerden Çıkar' : '🤍 Favorilere Ekle'}</button>
+                    </div>
+                    <div class="product-description">
+                        <h3>Ürün Açıklaması</h3>
+                        <p>${product.description}</p>
+                        <h4>Özellikler:</h4>
+                        <ul>
+                            ${product.features.map(feature => `<li>${feature}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <!-- Yorumlar Bölümü -->
+                    <div class="reviews-section">
+                        <h3>Müşteri Yorumları (${productReviews.length})</h3>
+                        
+                        ${productReviews.map(review => {
+                            const user = users.find(u => u.id === review.userId);
+                            return `
+                            <div class="review-item">
+                                <div class="review-header">
+                                    <div class="review-user">${user ? user.name : 'Kullanıcı'}</div>
+                                    <div class="review-date">${new Date(review.date).toLocaleDateString('tr-TR')}</div>
+                                </div>
+                                <div class="review-rating">
+                                    ${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}
+                                </div>
+                                <div class="review-text">${review.comment}</div>
+                                ${review.image ? `
+                                    <div class="review-with-image">
+                                        <img src="${review.image}" alt="Yorum resmi" style="max-width: 200px; border-radius: 8px; margin-top: 8px;">
+                                    </div>
+                                ` : ''}
+                            </div>`;
+                        }).join('')}
+                        
+                        <!-- Yorum Ekleme Formu -->
+                        ${userPurchased ? `
+                        <div class="add-review-form">
+                            <h4>Yorum Yap</h4>
+                            <div class="rating-input">
+                                ${[1,2,3,4,5].map(star => `
+                                    <span class="star-rating" data-rating="${star}" onclick="setRating(${star})">★</span>
+                                `).join('')}
+                            </div>
+                            <div class="form-group">
+                                <textarea class="form-control" id="reviewComment" placeholder="Yorumunuz..." rows="3"></textarea>
+                            </div>
+                            <button class="btn-register" onclick="addReview(${product.id})">Yorumu Gönder</button>
+                        </div>
+                        ` : currentUser ? `
+                        <p style="color:var(--gray);text-align:center;padding:20px;">
+                            Bu ürüne yorum yapmak için önce satın almalısınız.
+                        </p>
+                        ` : `
+                        <p style="color:var(--gray);text-align:center;padding:20px;">
+                            Yorum yapmak için giriş yapmalısınız.
+                        </p>
+                        `}
+                    </div>
+                </div>`;
+            
+            // Yıldız rating için event listener'ları ekle
+            document.querySelectorAll('.star-rating').forEach(star => {
+                star.addEventListener('mouseover', function() {
+                    const rating = parseInt(this.dataset.rating);
+                    highlightStars(rating);
+                });
+                
+                star.addEventListener('mouseout', function() {
+                    const currentRating = parseInt(document.getElementById('reviewComment').dataset.currentRating) || 0;
+                    highlightStars(currentRating);
+                });
+            });
+            
+            document.getElementById('productModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Yıldızları vurgula
+        function highlightStars(rating) {
+            document.querySelectorAll('.star-rating').forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // Rating ayarla
+        let currentRating = 0;
+        function setRating(rating) {
+            currentRating = rating;
+            highlightStars(rating);
+            document.getElementById('reviewComment').dataset.currentRating = rating;
+        }
+
+        // Yorum ekle
+        function addReview(productId) {
+            if (!currentUser) {
+                alert('Yorum yapmak için giriş yapmalısınız!');
+                openAuthModal('login');
+                return;
+            }
+            
+            const comment = document.getElementById('reviewComment').value;
+            
+            if (currentRating === 0) {
+                alert('Lütfen puan verin!');
+                return;
+            }
+            
+            if (!comment.trim()) {
+                alert('Lütfen yorumunuzu yazın!');
+                return;
+            }
+            
+            // Kullanıcının bu ürünü satın alıp almadığını kontrol et
+            const userPurchased = orders.some(order => 
+                order.userId === currentUser.id && 
+                order.status === 'completed' && 
+                order.products.some(item => item.productId === productId)
+            );
+            
+            if (!userPurchased) {
+                alert('Sadece satın aldığınız ürünlere yorum yapabilirsiniz!');
+                return;
+            }
+            
+            const newReview = {
+                id: Date.now(),
+                productId: productId,
+                userId: currentUser.id,
+                rating: currentRating,
+                comment: comment,
+                date: new Date().toISOString(),
+                approved: true
+            };
+            
+            reviews.push(newReview);
+            localStorage.setItem('reviews', JSON.stringify(reviews));
+            
+            alert('Yorumunuz başarıyla gönderildi!');
+            closeProductModal();
+            openProductDetail(productId); // Sayfayı yenilemek için
+        }
+
+        // Favorilere ekle/çıkar
+        function toggleFavorite(productId) {
+            if (!currentUser) {
+                alert('Favorilere eklemek için giriş yapmalısınız!');
+                openAuthModal('login');
+                return;
+            }
+            
+            const index = favorites.indexOf(productId);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                // Fiyat takibini kaldır
+                if (favoritePrices[productId]) {
+                    delete favoritePrices[productId];
+                    localStorage.setItem('favoritePrices', JSON.stringify(favoritePrices));
+                }
+            } else {
+                favorites.push(productId);
+                // Fiyat takibini başlat
+                const product = products.find(p => p.id === productId);
+                if (product) {
+                    favoritePrices[productId] = product.price;
+                    localStorage.setItem('favoritePrices', JSON.stringify(favoritePrices));
+                }
+            }
+            
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            updateFavoriteCount();
+            loadProducts(); // Ürünleri yeniden yükle
+        }
+
+        // Sepete ekle
+        function addToCart(productId) {
+            if (!currentUser) {
+                alert('Sepete eklemek için giriş yapmalısınız!');
+                openAuthModal('login');
+                return;
+            }
+            
+            const existingItem = cart.find(item => item.productId === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ productId, quantity: 1 });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            alert('Ürün sepete eklendi!');
+        }
+
+        // Sepet sayacını güncelle
+        function updateCartCount() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = totalItems;
+        }
+
+        // Favori sayacını güncelle
+        function updateFavoriteCount() {
+            document.getElementById('favoriteCount').textContent = favorites.length;
+        }
+
+        // Auth modal işlemleri
+        function openAuthModal(tab) {
+            document.getElementById('authModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            showAuthTab(tab);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function showAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            document.querySelector(`.auth-tab:nth-child(${tab === 'login' ? 1 : 2})`).classList.add('active');
+            document.getElementById(tab === 'login' ? 'loginForm' : 'registerForm').classList.add('active');
+        }
+
+        // Giriş yap
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+            
+            // Admin kontrolü
+            if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+                currentUser = { id: 0, name: "Admin", email: ADMIN_EMAIL, isAdmin: true };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateAuthButtons();
+                closeAuthModal();
+                alert('Admin olarak giriş yapıldı!');
+                return;
+            }
+            
+            // Normal kullanıcı kontrolü
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) {
+                currentUser = { ...user };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateAuthButtons();
+                closeAuthModal();
+                alert(`Hoş geldiniz, ${user.name}!`);
+                return;
+            }
+            
+            // Satıcı kontrolü
+            const seller = sellers.find(s => s.email === email && s.password === password);
+            if (seller) {
+                currentUser = { 
+                    id: seller.id, 
+                    name: seller.name, 
+                    email: seller.email, 
+                    isSeller: true,
+                    sellerId: seller.id 
+                };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateAuthButtons();
+                closeAuthModal();
+                alert(`Hoş geldiniz, ${seller.name}!`);
+                return;
+            }
+            
+            alert('Geçersiz e-posta veya şifre!');
+        }
+
+        // Kayıt ol
+        function register() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            if (!name || !email || !password) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+            
+            if (users.find(u => u.email === email) || sellers.find(s => s.email === email)) {
+                alert('Bu e-posta adresi zaten kullanılıyor!');
+                return;
+            }
+            
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password,
+                isAdmin: false,
+                registrationDate: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            currentUser = { ...newUser };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            updateAuthButtons();
+            closeAuthModal();
+            alert('Kayıt başarılı! Hoş geldiniz!');
+        }
+
+        // Çıkış yap
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateAuthButtons();
+            alert('Çıkış yapıldı!');
+        }
+
+        // Sayfa yüklendiğinde kullanıcı kontrolü
+        const savedUser = localStorage.getItem('currentUser');
+        if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            updateAuthButtons();
+        }
+
+        // Admin modal işlemleri
+        function openAdminModal() {
+            document.getElementById('adminModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Satıcı modal işlemleri
+        function openSellerModal() {
+            document.getElementById('sellerModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSellerModal() {
+            document.getElementById('sellerModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Ürün modal işlemleri
+        function closeProductModal() {
+            document.getElementById('productModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Sepet modal işlemleri
+        function openCart() {
+            updateCartDisplay();
+            document.getElementById('cartModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Favoriler modal işlemleri
+        function openFavorites() {
+            if (!currentUser) {
+                alert('Favorilerinizi görüntülemek için giriş yapmalısınız!');
+                openAuthModal('login');
+                return;
+            }
+            
+            const favoritesItems = document.getElementById('favoritesItems');
+            if (favorites.length === 0) {
+                favoritesItems.innerHTML = '<p style="padding:20px;text-align:center;color:var(--gray)">Favori ürününüz bulunmamaktadır</p>';
+            } else {
+                favoritesItems.innerHTML = favorites.map(productId => {
+                    const product = products.find(p => p.id === productId);
+                    if (!product) return '';
+                    
+                    const originalPrice = favoritePrices[productId] || product.price;
+                    const priceChange = product.price !== originalPrice;
+                    const priceDiff = originalPrice - product.price;
+                    
+                    return `
+                    <div class="admin-product-item" style="margin-bottom:10px;padding:15px;border:1px solid var(--border-color);border-radius:8px">
+                        <img src="${product.image}" alt="${product.name}" style="width:50px;height:50px;object-fit:cover;border-radius:5px">
+                        <div style="flex:1;margin-left:10px">
+                            <div style="font-weight:600;font-size:14px">${product.name}</div>
+                            <div style="color:var(--primary);font-size:13px">${product.price} TL</div>
+                            ${priceChange ? `
+                                <div class="price-history">
+                                    <span style="color:${priceDiff > 0 ? 'var(--success)' : 'var(--danger)'}">
+                                        ${priceDiff > 0 ? '▼' : '▲'} ${Math.abs(priceDiff)} TL 
+                                        (${priceDiff > 0 ? 'düştü' : 'yükseldi'})
+                                    </span>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div>
+                            <button onclick="addToCart(${product.id})" style="background:var(--primary);color:white;border:none;padding:8px 12px;border-radius:4px;cursor:pointer;margin-right:5px">Sepete Ekle</button>
+                            <button onclick="toggleFavorite(${product.id})" style="background:var(--danger);color:white;border:none;padding:8px 12px;border-radius:4px;cursor:pointer">×</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+            
+            document.getElementById('favoritesModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeFavorites() {
+            document.getElementById('favoritesModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Satıcı mağaza modal işlemleri
+        function closeSellerStoreModal() {
+            document.getElementById('sellerStoreModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Arama işlevi
+        function searchProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (!searchTerm) {
+                loadProducts();
+                return;
+            }
+            
+            const filteredProducts = products.filter(product => 
+                product.name.toLowerCase().includes(searchTerm) ||
+                product.category.toLowerCase().includes(searchTerm) ||
+                product.seller.toLowerCase().includes(searchTerm)
+            );
+            
+            const productsGrid = document.getElementById('productsGrid');
+            if (filteredProducts.length === 0) {
+                productsGrid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:var(--gray)">Aramanızla eşleşen ürün bulunamadı.</p>';
+                return;
+            }
+            
+            productsGrid.innerHTML = filteredProducts.map(product => {
+                const discountPercent = product.discount ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
+                return `
+                <div class="product-card" onclick="openProductDetail(${product.id})">
+                    ${product.badge ? `<div class="product-badge ${product.discount ? 'discount' : ''}">${product.badge}</div>` : ''}
+                    ${product.discount ? `<div class="discount-percent">%${discountPercent}</div>` : ''}
+                    <button class="favorite-btn ${favorites.includes(product.id) ? 'active' : ''}" onclick="event.stopPropagation();toggleFavorite(${product.id})">${favorites.includes(product.id) ? '❤️' : '🤍'}</button>
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-category">${getCategoryName(product.category)}</div>
+                        <h3 class="product-name">${product.name}</h3>
+                        <div class="price-container">
+                            <div class="product-price">${product.price} TL</div>
+                            ${product.discount ? `<div class="original-price">${product.originalPrice} TL</div>` : ''}
+                        </div>
+                        <div class="product-seller" onclick="event.stopPropagation();openSellerStore(${product.sellerId})">${product.seller}</div>
+                        <button class="btn-add-cart" onclick="event.stopPropagation();addToCart(${product.id})">Sepete Ekle</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // Kategori filtreleme
+        document.querySelectorAll('.category-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.category-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                const category = this.dataset.category;
+                loadProducts(category);
+            });
+        });
+
+        // Hero butonu
+        function scrollToProducts() {
+            document.getElementById('productsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Tüm ürünleri göster
+        function showAllProducts() {
+            loadProducts();
+            document.querySelectorAll('.category-item').forEach(i => i.classList.remove('active'));
+            document.querySelector('.category-item[data-category="all"]').classList.add('active');
+        }
+
+        // Sipariş tamamlama
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Sepetiniz boş!');
+                return;
+            }
+            
+            const selectedAddress = document.getElementById('adresSecimi').value;
+            if (!selectedAddress) {
+                alert('Lütfen bir teslimat adresi seçin!');
+                return;
+            }
+            
+            // Sipariş oluştur
+            const orderId = Date.now();
+            const orderTotal = calculateOrderTotal();
+            const orderNote = document.getElementById('siparisNotu').value;
+            const address = userAddresses[currentUser.id].find(a => a.id == selectedAddress);
+            
+            const newOrder = {
+                id: orderId,
+                userId: currentUser.id,
+                products: [...cart],
+                total: orderTotal,
+                status: 'pending',
+                date: new Date().toISOString(),
+                address: address,
+                note: orderNote,
+                discount: appliedDiscount ? appliedDiscount.code : null
+            };
+            
+            orders.push(newOrder);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            
+            // Satıcılara e-posta gönder (Formspree)
+            sendOrderEmails(newOrder);
+            
+            // Sepeti temizle
+            cart = [];
+            localStorage.setItem('cart', JSON.stringify(cart));
+            appliedDiscount = null;
+            updateCartCount();
+            
+            closeCart();
+            alert(`Siparişiniz alındı! Sipariş numaranız: #${orderId}`);
+        }
+
+        function calculateOrderTotal() {
+            let subtotal = cart.reduce((total, item) => {
+                const product = products.find(p => p.id === item.productId);
+                return total + (product.price * item.quantity);
+            }, 0);
+            
+            const shipping = subtotal >= 500 ? 0 : 50;
+            let discountAmount = 0;
+            
+            if (appliedDiscount) {
+                discountAmount = (subtotal * appliedDiscount.percentage) / 100;
+            }
+            
+            return subtotal - discountAmount + shipping;
+        }
+
+        function sendOrderEmails(order) {
+            // Müşteriye e-posta
+            const customerEmail = currentUser.email;
+            const customerSubject = `ShopPlus Sipariş Onayı - #${order.id}`;
+            
+            // Satıcılara e-posta gönder
+            const sellerOrders = {};
+            order.products.forEach(item => {
+                const product = products.find(p => p.id === item.productId);
+                if (product && product.sellerId) {
+                    if (!sellerOrders[product.sellerId]) {
+                        sellerOrders[product.sellerId] = [];
+                    }
+                    sellerOrders[product.sellerId].push(item);
+                }
+            });
+            
+            // Formspree formunu doldur ve gönder
+            Object.keys(sellerOrders).forEach(sellerId => {
+                const seller = sellers.find(s => s.id == sellerId);
+                if (seller && seller.formspreeEmail) {
+                    const form = document.getElementById('formspreeForm');
+                    form.action = `https://formspree.io/f/${seller.formspreeEmail}`;
+                    
+                    document.getElementById('formOrderId').value = order.id;
+                    document.getElementById('formCustomerName').value = currentUser.name;
+                    document.getElementById('formCustomerEmail').value = currentUser.email;
+                    document.getElementById('formOrderTotal').value = order.total;
+                    document.getElementById('formOrderDetails').value = JSON.stringify(sellerOrders[sellerId]);
+                    document.getElementById('formSellerEmail').value = seller.email;
+                    document.getElementById('formShippingAddress').value = `${order.address.adi}: ${order.address.adres}`;
+                    document.getElementById('formOrderNote').value = order.note || '';
+                    
+                    form.submit();
+                }
+            });
+        }
+
+        // Admin panel fonksiyonları
+        function showProductManagement() {
+            const content = `
+                <h4>Tüm Ürünler (${products.length})</h4>
+                <div class="admin-product-list">
+                    ${products.map(product => `
+                        <div class="admin-product-item">
+                            <img src="${product.image}" alt="${product.name}" style="width:40px;height:40px;object-fit:cover;border-radius:5px">
+                            <div style="flex:1;margin-left:10px">
+                                <div style="font-weight:600;font-size:14px">${product.name}</div>
+                                <div style="font-size:12px;color:var(--gray)">${product.seller} - ${product.price} TL</div>
+                                <div style="font-size:11px;color:${product.approved ? 'var(--success)' : 'var(--danger)'}">
+                                    ${product.approved ? 'Onaylı' : 'Onay Bekliyor'}
+                                </div>
+                            </div>
+                            <div>
+                                <button class="btn" onclick="toggleProductApproval(${product.id})" style="background:${product.approved ? 'var(--danger)' : 'var(--success)'};color:white;padding:4px 8px;font-size:11px">
+                                    ${product.approved ? 'Onayı Kaldır' : 'Onayla'}
+                                </button>
+                                <button class="btn" onclick="deleteProduct(${product.id})" style="background:var(--danger);color:white;padding:4px 8px;font-size:11px">Sil</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('adminProductContent').innerHTML = content;
+        }
+
+        function toggleProductApproval(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                product.approved = !product.approved;
+                localStorage.setItem('products', JSON.stringify(products));
+                showProductManagement();
+                alert(`Ürün ${product.approved ? 'onaylandı' : 'onayı kaldırıldı'}!`);
+            }
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('Bu ürünü silmek istediğinizden emin misiniz?')) {
+                products = products.filter(p => p.id !== productId);
+                localStorage.setItem('products', JSON.stringify(products));
+                showProductManagement();
+                loadProducts();
+                alert('Ürün silindi!');
+            }
+        }
+
+        // Satıcı panel fonksiyonları
+        function showSellerProducts() {
+            const sellerProducts = products.filter(p => p.sellerId === currentUser.sellerId);
+            const content = `
+                <h4>Ürünlerim (${sellerProducts.length})</h4>
+                <div class="seller-product-list">
+                    ${sellerProducts.map(product => `
+                        <div class="seller-product-item">
+                            <img src="${product.image}" alt="${product.name}" style="width:40px;height:40px;object-fit:cover;border-radius:5px">
+                            <div style="flex:1;margin-left:10px">
+                                <div style="font-weight:600;font-size:14px">${product.name}</div>
+                                <div style="font-size:12px;color:var(--gray)">${product.price} TL - ${product.category}</div>
+                                <div style="font-size:11px;color:${product.approved ? 'var(--success)' : 'var(--warning)'}">
+                                    ${product.approved ? 'Onaylı' : 'Onay Bekliyor'}
+                                </div>
+                            </div>
+                            <div>
+                                <button class="btn" onclick="editSellerProduct(${product.id})" style="background:var(--secondary);color:white;padding:4px 8px;font-size:11px">Düzenle</button>
+                                <button class="btn" onclick="deleteSellerProduct(${product.id})" style="background:var(--danger);color:white;padding:4px 8px;font-size:11px">Sil</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('sellerProductContent').innerHTML = content;
+        }
+
+        function showAddSellerProductForm() {
+            const content = `
+                <h4>Yeni Ürün Ekle</h4>
+                <div class="form-group">
+                    <label>Ürün Adı</label>
+                    <input type="text" class="form-control" id="newSellerProductName" placeholder="Ürün adı">
+                </div>
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select class="form-control" id="newSellerProductCategory">
+                        <option value="electronics">Elektronik</option>
+                        <option value="fashion">Giyim</option>
+                        <option value="home">Ev & Yaşam</option>
+                        <option value="jewelry">Takı</option>
+                        <option value="food">Restoran</option>
+                        <option value="sports">Spor</option>
+                        <option value="books">Kitap</option>
+                        <option value="beauty">Kozmetik</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fiyat (TL)</label>
+                    <input type="number" class="form-control" id="newSellerProductPrice" placeholder="100">
+                </div>
+                <div class="form-group">
+                    <label>İndirimli Fiyat (TL, boş bırakabilirsiniz)</label>
+                    <input type="number" class="form-control" id="newSellerProductDiscountPrice" placeholder="80">
+                </div>
+                <div class="form-group">
+                    <label>Ürün Açıklaması</label>
+                    <textarea class="form-control" id="newSellerProductDescription" placeholder="Ürün açıklaması..." rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Ürün Görsel URL</label>
+                    <div class="resim-yukle">
+                        <button type="button" class="resim-yukle-btn" onclick="openImageUploader('newSellerProductImage')">
+                            📷 Resim Yükle
+                        </button>
+                    </div>
+                    <input type="text" class="form-control" id="newSellerProductImage" placeholder="https://example.com/resim.jpg">
+                </div>
+                <div class="form-group">
+                    <label>Özellikler (her satıra bir özellik)</label>
+                    <textarea class="form-control" id="newSellerProductFeatures" placeholder="Suya dayanıklı\n7 gün pil ömrü\nGPS" rows="3"></textarea>
+                </div>
+                <button class="btn-register" onclick="addNewSellerProduct()">Ürünü Ekle</button>
+            `;
+            document.getElementById('sellerProductContent').innerHTML = content;
+        }
+
+        function addNewSellerProduct() {
+            const name = document.getElementById('newSellerProductName').value;
+            const category = document.getElementById('newSellerProductCategory').value;
+            const price = parseInt(document.getElementById('newSellerProductPrice').value);
+            const discountPrice = document.getElementById('newSellerProductDiscountPrice').value;
+            const description = document.getElementById('newSellerProductDescription').value;
+            const image = document.getElementById('newSellerProductImage').value;
+            const featuresText = document.getElementById('newSellerProductFeatures').value;
+            
+            if (!name || !price || !description || !image) {
+                alert('Lütfen zorunlu alanları doldurun!');
+                return;
+            }
+            
+            const features = featuresText.split('\n').filter(f => f.trim());
+            const seller = sellers.find(s => s.id === currentUser.sellerId);
+            
+            const newProduct = {
+                id: Date.now(),
+                name,
+                price: discountPrice ? parseInt(discountPrice) : price,
+                originalPrice: discountPrice ? price : undefined,
+                category,
+                seller: seller.name,
+                sellerId: currentUser.sellerId,
+                image,
+                badge: discountPrice ? 'İNDİRİM' : 'YENİ',
+                discount: !!discountPrice,
+                description,
+                features,
+                approved: false, // Admin onayı bekleyecek
+                rating: 4.0,
+                reviews: 0
+            };
+            
+            products.push(newProduct);
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            alert('Ürün başarıyla eklendi! Admin onayından sonra yayınlanacak.');
+            showSellerProducts();
+        }
+
+        // Sayfa yüklendiğinde adresleri yükle
+        if (currentUser) {
+            loadUserAddresses();
+        }
+    </script>
+</body>
+</html>
